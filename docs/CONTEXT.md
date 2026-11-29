@@ -255,6 +255,10 @@ Highest-value remaining work:
 7. correlate live electric-heat stage states; `EquipSummary` now confirms a 10 kW single-phase 2-stage heater accessory;
 8. continue hydrating any remaining profile fields not present in `EquipSummary`; October 15 already validated long structured JSON logging on-device after the buffer increase.
 
+## November 16–28 evidence continuation
+
+See [thirteen-day heating and defrost candidate evidence](evidence/2026-11-28/thirteen-day-heating-defrost-candidate.md). The new archive supplies 33,948,206 CAN frames, 15,273/15,273 ordered JSON matches, 232 completed stationary stator intervals (229 strictly request-idle), 26 nominal compressor windows and eight no-NUL DebugUI bodies. November 12–15 remain unaccounted for in committed evidence. Eleven code-3 intervals have fan stop/restart while compressor and blower continue plus outdoor-coil warming and indoor refrigerant cooling; code 3 is a stronger defrost-related candidate, but valve position and electric heat are not independently confirmed. One code 11 observation during collector loss is unqualified. Preserve all existing TX gates. Evidence-only update; current firmware diagnostic label needs a later tested correction.
+
 ## Source hygiene
 
 Project rules:
