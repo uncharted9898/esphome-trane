@@ -296,8 +296,14 @@ A useful pattern is:
 |---|---|
 | [four-day-heat-hp1-id2-stator.md](2026-11-11/four-day-heat-hp1-id2-stator.md) | Four full-day archives with 10,377,567 raw CAN frames and 1,032/1,032 matched JSON transfers; November 7 carry-in closed and 78 completed stator cycles (687 cumulative); two November 10 HP runs and first HP1+ID2/0x281.byte7=3 correlation; four new no-NUL DebugUI transfers (24 cumulative) |
 
+## 2026-11-12 through 2026-11-15
+
+| File | What it captured |
+|---|---|
+| [four-day-heating-node3-reset-defrost.md](2026-11-15/four-day-heating-node3-reset-defrost.md) | Four missing days restored: 10,426,131 frames, 3,936/3,936 matched collector messages plus one raw-only watchdog-reset body, node-3 reset/recovery, 70 stationary stator completions (69 strict), three repeated defrost-related signatures, one no-NUL body; continuous accounting through Nov 28 |
+
 ## 2026-11-16 through 2026-11-28
 
 | File | What it captured |
 |---|---|
-| [thirteen-day-heating-defrost-candidate.md](2026-11-28/thirteen-day-heating-defrost-candidate.md) | Thirteen days, 33,948,206 CAN frames, 15,273/15,273 replayed JSON messages; 232 stator completions (229 strict); 26 compressor windows; 11 code-3 fan-stop/coil-warming sequences supporting defrost candidate; eight no-NUL payloads; Nov 12–15 accounting gap |
+| [thirteen-day-heating-defrost-candidate.md](2026-11-28/thirteen-day-heating-defrost-candidate.md) | Thirteen days, 33,948,206 CAN frames, 15,273/15,273 replayed JSON messages; 232 stator completions (229 strict); 26 compressor windows; 11 code-3 fan-stop/coil-warming sequences supporting defrost candidate; eight no-NUL payloads; earlier Nov 12–15 accounting gap now reconciled |

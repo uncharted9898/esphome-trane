@@ -37,6 +37,45 @@ class CaptureAnalyzerTests(unittest.TestCase):
         self.assertEqual(messages[0]["can_id"], "0x641")
         self.assertEqual(messages[0]["json"], {"Ack": "200"})
 
+    def test_nov14_stale_segmented_mailbox_recovers_raw_reset_reason(self):
+        # Captured Nov 14: abandoned segmented ACK followed by the complete
+        # raw-only RC block download after the observed node-3 reset/start.
+        lines = [
+            "TRANE_CAN_LIVE,S,1049923855,641,8,210A30000E000000",
+            "TRANE_CAN_LIVE,S,1049923857,5C1,8,600A300000000000",
+            "TRANE_CAN_LIVE,S,1049964076,641,8,C20A300013000000",
+            "TRANE_CAN_LIVE,S,1049964175,5C1,8,A00A300003000000",
+            "TRANE_CAN_LIVE,S,1049964207,641,8,017B225243223A22",
+            "TRANE_CAN_LIVE,S,1049964211,641,8,0257574454526573",
+            "TRANE_CAN_LIVE,S,1049964213,641,8,836574227D006573",
+            "TRANE_CAN_LIVE,S,1049964215,5C1,8,A203000000000000",
+            "TRANE_CAN_LIVE,S,1049964221,641,8,C900000000000000",
+            "TRANE_CAN_LIVE,S,1049964224,5C1,8,A100000000000000",
+        ]
+        frames = analyzer.parse_frames(lines)
+        self.assertEqual(
+            [row["json"] for row in analyzer.reassemble_json(frames)],
+            [{"RC": "WWDTReset"}],
+        )
+
+        # A non-mailbox block header must not be accepted by recovery.
+        wrong = list(lines)
+        wrong[2] = wrong[2].replace("C20A3000", "C20B3000")
+        self.assertEqual(analyzer.reassemble_json(analyzer.parse_frames(wrong)), [])
+
+    def test_stale_segmented_mailbox_recovers_next_segmented_ack(self):
+        lines = [
+            "TRANE_CAN_LIVE,S,1000,641,8,210A30000E000000",
+            "TRANE_CAN_LIVE,S,1001,641,8,007B2241636B223A",
+            "TRANE_CAN_LIVE,S,2000,641,8,210A30000E000000",
+            "TRANE_CAN_LIVE,S,2001,641,8,007B2241636B223A",
+            "TRANE_CAN_LIVE,S,2002,641,8,1122323030227D00",
+        ]
+        self.assertEqual(
+            [row["json"] for row in analyzer.reassemble_json(analyzer.parse_frames(lines))],
+            [{"Ack": "200"}],
+        )
+
     def test_zone_status_is_canopen_sdo_block_download(self):
         lines = [
             "TRANE_CAN_LIVE,S,1000,649,8,C20A30002E000000",
@@ -134,6 +173,8 @@ class CaptureAnalyzerTests(unittest.TestCase):
             "24592384", "24076288", "23560192", "23044096",
             "22528000", "22011904", "21495808", "20979712",
             "20463616", "19947520", "19431424", "18915328",
+            "18399232", "43446272", "42676224", "42160128",
+            "41644032", "41127936", "40611840", "40095744", "39579648",
         ):
             payload = (
                 f'{{"DebugUI":{{"HiHeapRemaining":"{heap_remaining}"}}}}'

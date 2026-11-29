@@ -55,3 +55,7 @@ Three Nov 18 stock observed Put messages: two NetworkProperties updates with fie
 2. Add regression fixtures for the two superseded segmented transfers and eight exact-length bodies; verify against current firmware and offline analyzer without changing default-off TX.
 3. Requalify the receive-only code-3 diagnostic label using fan/coil evidence, then confirm reversing valve and heater relay against synchronized Technician telemetry. No firmware changes made in this evidence-only commit.
 4. Continue pressure conversion and CNT09525 mitigation telemetry qualification.
+
+## Accounting follow-up
+
+The missing November 12–15 source archive was subsequently recovered and analyzed: [four-day node-3 reset and defrost evidence](../2026-11-15/four-day-heating-node3-reset-defrost.md). All prior numbers in this document remain specific to the November 16–28 archive or the then-known baseline; the reconciled cumulative totals are 989 completed stationary stator intervals, 33 exact-length/no-NUL examples and 18 stock setpoint writes through November 28. The gap is closed.

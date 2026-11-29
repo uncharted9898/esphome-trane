@@ -163,6 +163,21 @@ def _feed_sdo_request(state: SegmentedState, data: bytes) -> str | None:
         return None
     marker = data[0]
 
+    # A missing segmented request can leave an old mailbox session active.
+    # A valid download initiation is not a legal segmented data opcode, so
+    # it can supersede that stale state (Nov 14 raw RC / Nov 18 ACK recovery).
+    # Never apply this shortcut to a live block: 0x21 and 0xC2 can be block
+    # sequence bytes, and must still follow normal block sequence validation.
+    if (
+        state.expected_len
+        and state.mode == "segmented"
+        and len(data) == 8
+        and marker in (0x21, 0xC2)
+        and _is_trane_json_object(data)
+        and 0 < _target_payload_length(data) <= 4096
+    ):
+        state.reset()
+
     if state.expected_len:
         if state.mode == "segmented":
             # Standard CANopen segmented SDO download request: 000tnnnc.
