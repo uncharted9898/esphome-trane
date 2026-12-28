@@ -2,7 +2,9 @@
 
 #include "esphome/core/automation.h"
 #include "wifi_list_fragment_assembler.h"
+#include "heating_observer.h"
 #include "esphome/core/component.h"
+#include "esphome/core/hal.h"
 #include "esphome/components/canbus/canbus.h"
 
 #include <array>
@@ -73,6 +75,8 @@ class TraneBus : public Component {
   // They keep the latest standard-frame payload for every 11-bit CAN ID so
   // candidate telemetry can be exposed in YAML without teaching the transport
   // layer unproven semantics.
+  std::string defrost_phase() const { return heating_.phase(*this, millis()); }
+  std::string stator_state() const { return heating_.stator_state(*this, millis()); }
   void clear_id_census();
   void dump_id_census() const;
   void dump_json_snapshots() const;
@@ -285,6 +289,7 @@ class TraneBus : public Component {
   uint32_t rx_frames_{0};
   uint32_t trane_frames_{0};
   uint32_t sc360_frames_{0};
+  HeatingObserver heating_{};
   uint32_t rx_json_messages_{0};
   uint32_t tx_attempts_{0};
   uint32_t tx_blocked_{0};

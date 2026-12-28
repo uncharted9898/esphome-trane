@@ -112,6 +112,7 @@ void TraneBus::dump_capture() const {
 }
 
 void TraneBus::clear_id_census() {
+  heating_ = {};
   id_counts_.fill(0);
   id_last_dlc_.fill(0);
   for (auto &payload : id_last_data_)
@@ -339,6 +340,7 @@ void TraneBus::observe_standard_frame_(uint32_t can_id, const std::vector<uint8_
   if (id_counts_[can_id] == 0)
     unique_standard_ids_seen_++;
   id_counts_[can_id]++;
+  heating_.observe(can_id, millis());
   const uint8_t dlc = static_cast<uint8_t>(std::min<size_t>(data.size(), 8));
   id_last_dlc_[can_id] = dlc;
   id_last_data_[can_id].fill(0);

@@ -328,6 +328,19 @@ trane_bus:
         };
 
         std::string v; float f;
+        const size_t debug_ui = j.find("\"DebugUI\"");
+        if (can_id == 0x641 && debug_ui != std::string::npos &&
+            get_value("HiHeapRemaining", debug_ui, object_end(debug_ui), v) &&
+            !v.empty() && v.size() <= 10 && v.find_first_not_of("0123456789") == std::string::npos) {
+          const auto heap = strtoull(v.c_str(), nullptr, 10);
+          if (heap <= 0xffffffffULL) {
+            static int64_t previous = -1;
+            if (previous >= 0)
+              id(trane_heap_change).publish_state(static_cast<int64_t>(heap) - previous);
+            previous = heap;
+            id(trane_heap_remaining).publish_state(heap);
+          }
+        }
 
         size_t p = j.find("\"SystemOpStatus\"");
         if (p != std::string::npos) {
@@ -339,7 +352,10 @@ trane_bus:
             else if (v == "C") id(trane_system_mode).publish_state("off");
             else id(trane_system_mode).publish_state(v);
           }
-          if (get_value("C", p, e, v)) id(trane_system_demand_stage).publish_state(v);
+          if (get_value("C", p, e, v)) {
+            id(trane_system_demand_stage).publish_state(v);
+            id(trane_stage_summary).publish_state(esphome::trane_bus::HeatingObserver::demand(v));
+          }
           if (get_value("D", p, e, v)) {
             id(trane_system_status_d_raw).publish_state(v);
             if (as_float(v, f)) id(trane_system_status_d_numeric).publish_state(f);
@@ -638,6 +654,31 @@ binary_sensor:
     lambda: 'return id(trane_link).has_pending_ack();'
 
 sensor:
+  - platform: template
+    id: trane_heap_remaining
+    name: "DebugUI HiHeapRemaining Raw"
+    device_id: dev_discovery
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: trane_heap_change
+    name: "DebugUI Heap Change Raw"
+    device_id: dev_discovery
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: trane_phase_flag
+    name: "0x281 Byte 4 Raw"
+    device_id: dev_discovery
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: 2s
+    lambda: 'return {id(trane_link).get_last_byte_or_nan(0x281, 4)};'
+
   # Native ESP uptime makes bridge-only restarts visible without transmitting
   # anything onto the stock Trane CAN network.
   - platform: uptime
@@ -737,6 +778,29 @@ sensor:
     lambda: 'return id(trane_link).get_capture_overwrites();'
 
 text_sensor:
+  - platform: template
+    id: trane_stage_summary
+    name: "Last Reported Equipment Stage"
+    device_id: dev_discovery
+    entity_category: diagnostic
+    update_interval: never
+
+  - platform: template
+    id: trane_defrost_phase
+    name: "Defrost Phase Candidate"
+    device_id: dev_discovery
+    entity_category: diagnostic
+    update_interval: 2s
+    lambda: 'return {id(trane_link).defrost_phase()};'
+
+  - platform: template
+    id: trane_stator_motion
+    name: "Stator Heat Motion"
+    device_id: dev_discovery
+    entity_category: diagnostic
+    update_interval: 2s
+    lambda: 'return {id(trane_link).stator_state()};'
+
   - platform: debug
     reset_reason:
       name: "ESP Bridge Reset Reason"

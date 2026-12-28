@@ -307,3 +307,7 @@ A useful pattern is:
 | File | What it captured |
 |---|---|
 | [thirteen-day-heating-defrost-candidate.md](2026-11-28/thirteen-day-heating-defrost-candidate.md) | Thirteen days, 33,948,206 CAN frames, 15,273/15,273 replayed JSON messages; 232 stator completions (229 strict); 26 compressor windows; 11 code-3 fan-stop/coil-warming sequences supporting defrost candidate; eight no-NUL payloads; earlier Nov 12–15 accounting gap now reconciled |
+
+## 2026-11-29 through 2026-12-23
+
+[Heating, defrost, stator overlap and rollover](2026-12-23/heating.md) includes reconciled November totals and seven December data tables.

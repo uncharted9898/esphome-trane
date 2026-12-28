@@ -706,6 +706,11 @@ def decode_canopen_sdo_transport(frames: Sequence[Frame]) -> list[dict[str, obje
     return events
 
 
+def _elapsed_ms(now: int, before: int) -> int:
+    """Unsigned ESPHome millis difference, including rollover."""
+    return (now - before) & 0xFFFFFFFF
+
+
 def decode_canopen_management(frames: Sequence[Frame]) -> dict[str, object]:
     """Decode standards-backed CANopen management traffic on Trane Link.
 
@@ -738,7 +743,7 @@ def decode_canopen_management(frames: Sequence[Frame]) -> dict[str, object]:
         if session is None or session.get("assigned_node_id") != node_id:
             return
         end_tick = int(session.get("end_tick_ms", 0))
-        if row["tick_ms"] - end_tick > 5000:
+        if _elapsed_ms(row["tick_ms"], end_tick) > 5000:
             return
         states = session.setdefault("node_state_sequence", [])
         if isinstance(states, list):
@@ -782,7 +787,7 @@ def decode_canopen_management(frames: Sequence[Frame]) -> dict[str, object]:
             if (
                 session is not None
                 and session.get("assigned_node_id") == frame.data[1]
-                and frame.tick_ms - int(session.get("end_tick_ms", 0)) <= 5000
+                and _elapsed_ms(frame.tick_ms, int(session.get("end_tick_ms", 0))) <= 5000
             ):
                 session["nmt_command"] = row["command_name"]
                 session["nmt_line"] = frame.line_no
@@ -891,7 +896,7 @@ def decode_canopen_management(frames: Sequence[Frame]) -> dict[str, object]:
             }
             if (
                 latest_complete_session is not None
-                and frame.tick_ms - int(latest_complete_session.get("end_tick_ms", 0)) <= 2000
+                and _elapsed_ms(frame.tick_ms, int(latest_complete_session.get("end_tick_ms", 0))) <= 2000
             ):
                 latest_complete_session["assigned_node_id"] = frame.data[1]
                 latest_complete_session["configure_request_line"] = frame.line_no
@@ -931,7 +936,7 @@ def decode_canopen_management(frames: Sequence[Frame]) -> dict[str, object]:
             )
             if (
                 latest_complete_session is not None
-                and frame.tick_ms - int(latest_complete_session.get("end_tick_ms", 0)) <= 3000
+                and _elapsed_ms(frame.tick_ms, int(latest_complete_session.get("end_tick_ms", 0))) <= 3000
             ):
                 latest_complete_session["switch_state"] = state_name
                 latest_complete_session["switch_state_line"] = frame.line_no
@@ -963,9 +968,9 @@ def id_summary(frames: Sequence[Frame]) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     for (kind, can_id), group in sorted(grouped.items()):
         deltas = [
-            (right.tick_ms - left.tick_ms) / 1000.0
+            (_elapsed_ms(right.tick_ms, left.tick_ms)) / 1000.0
             for left, right in zip(group, group[1:])
-            if right.tick_ms >= left.tick_ms
+            if _elapsed_ms(right.tick_ms, left.tick_ms) < 0x80000000
         ]
         rows.append(
             {
