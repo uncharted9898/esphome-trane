@@ -69,3 +69,5 @@ Application/control TX remains **fail-closed** until a stock UX360 setpoint/mode
 - Put transport mechanics in `CANOPEN-LINK-TRANSPORT.md`.
 - Put semantic field meanings in `TELEMETRY.md`.
 - Put install/test procedures in `COMMISSIONING.md`.
+
+- [Persistent Docker collector installation and recovery](collector.md)

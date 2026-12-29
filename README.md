@@ -158,6 +158,8 @@ For current architecture and outstanding engineering work, see [docs/CONTEXT.md]
 
 ## Long-term capture
 
+For continuous recording across reboots, use the [one-shot Docker installer and recovery guide](docs/collector.md).
+
 A tiny foreground collector can subscribe directly to the ESPHome native API and
 retain Trane records without involving Home Assistant Recorder:
 
