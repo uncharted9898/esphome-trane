@@ -57,3 +57,37 @@ class CollectorInstallTests(unittest.TestCase):
         new = installer.DATA / "trane-2026-12-29-06.jsonl"
         with patch.object(installer.time, "sleep", side_effect=lambda _: new.write_text(rows)):
             installer.verify(self.address, timeout=1)
+
+    @patch.object(installer, "inspect_existing")
+    def test_local_edits_preserved(self, inspect):
+        inspect.return_value = {"Config": {}}
+        installer.APP.mkdir()
+        target = installer.APP / installer.SCRIPT
+        target.write_bytes(b"custom")
+        with self.assertRaisesRegex(RuntimeError, "Unrecognized"):
+            installer.upgrade(self.address)
+        self.assertEqual(target.read_bytes(), b"custom")
+
+    @patch.object(installer, "verify", side_effect=RuntimeError("no traffic"))
+    @patch.object(installer, "install")
+    @patch.object(installer, "output", return_value="trane-collector")
+    @patch.object(installer, "run")
+    @patch.object(installer, "inspect_existing")
+    def test_upgrade_no_traffic_restores_script_and_service(self, inspect, run, output, install, verify):
+        inspect.return_value = {"Config": {"Env": []}, "State": {"Running": True}}
+        installer.APP.mkdir()
+        target = installer.APP / installer.SCRIPT
+        target.write_bytes(b"previous")
+        real = installer.hashlib.sha256
+        def digest(data):
+            if data == b"previous":
+                class Previous:
+                    def hexdigest(self):
+                        return "da49eeadfc2dede9facaf50096fd7e67af9d19a6c15cdf6647ecb5aef2189fbb"
+                return Previous()
+            return real(data)
+        with patch.object(installer.hashlib, "sha256", digest):
+            with self.assertRaisesRegex(RuntimeError, "no traffic"):
+                installer.upgrade(self.address)
+        self.assertEqual(target.read_bytes(), b"previous")
+        self.assertEqual(run.call_args.args, ("docker", "start", installer.NAME))

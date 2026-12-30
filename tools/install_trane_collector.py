@@ -36,8 +36,8 @@ def run(*cmd, **kwargs):
     subprocess.run(cmd, check=True, **kwargs)
 
 
-def prepare_script():
-    target = APP / SCRIPT
+def prepare_script(target=None):
+    target = target or APP / SCRIPT
     if target.is_file() and target.stat().st_size:
         print(f"Keeping {target}")
         return
@@ -139,9 +139,62 @@ def verify(address, timeout=60, interval=2):
     raise RuntimeError("No verified live capture. Container retained. Check docker logs --tail 30 trane-collector")
 
 
+def upgrade(address):
+    """Explicit migration from the shipped v2 script. Keep the stopped container."""
+    existing = inspect_existing(address)
+    target = APP / SCRIPT
+    if not existing:
+        install(address)
+        verify(address)
+        return
+    previous = hashlib.sha256(target.read_bytes()).hexdigest()
+    if previous == SHA and existing["Config"]["Image"] == IMAGE:
+        install(address)
+        verify(address)
+        return
+    if previous != "da49eeadfc2dede9facaf50096fd7e67af9d19a6c15cdf6647ecb5aef2189fbb":
+        raise RuntimeError("Unrecognized collector. Preserving the existing deployment.")
+    if any(v.startswith("ESPHOME_NOISE_PSK=") for v in existing["Config"]["Env"] or []):
+        if not os.environ.get("ESPHOME_NOISE_PSK"):
+            raise RuntimeError("Provide ESPHOME_NOISE_PSK before upgrading the encrypted collector.")
+    # Resolve dependencies and authenticate the replacement before downtime.
+    import tempfile
+    with tempfile.TemporaryDirectory(dir=APP) as stage:
+        replacement = Path(stage) / SCRIPT
+        prepare_script(replacement)
+        run("docker", "build", "-t", IMAGE, "-", input=DOCKERFILE, text=True)
+        suffix = str(time.time_ns())
+        saved = APP / (SCRIPT + "." + suffix)
+        old = NAME + "-backup-" + suffix
+        was_running = existing["State"]["Running"]
+        if was_running:
+            run("docker", "stop", NAME)
+        renamed = False
+        try:
+            run("docker", "rename", NAME, old)
+            renamed = True
+            os.link(target, saved)
+            os.replace(replacement, target)
+            install(address)
+            verify(address)
+        except BaseException:
+            if renamed:
+                if NAME in output("docker", "ps", "-a", "--format", "{{.Names}}").splitlines():
+                    run("docker", "stop", NAME)
+                    run("docker", "rename", NAME, NAME + "-failed-" + suffix)
+                if saved.exists():
+                    os.replace(saved, target)
+                run("docker", "rename", old, NAME)
+            if was_running:
+                run("docker", "start", NAME)
+            raise
+        print(f"Rollback pair: {old} and {saved}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("address", help="ESPHome bridge IP or resolvable hostname")
+    parser.add_argument("--upgrade", action="store_true", help="replace a recognized v2 with rollback")
     args = parser.parse_args()
     if os.geteuid():
         parser.error("Run as root")
@@ -154,6 +207,9 @@ def main():
             run("apt-get", "update")
             run("apt-get", "install", "-y", "--no-remove", "docker.io")
         run("systemctl", "enable", "--now", "docker")
+        if args.upgrade:
+            upgrade(args.address)
+            return
         install(args.address)
         print("Checking for new CAN frames for up to 60 seconds...", flush=True)
         verify(args.address)
