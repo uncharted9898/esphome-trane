@@ -6,7 +6,11 @@ from __future__ import annotations
 import argparse
 import asyncio
 from datetime import date, datetime
+import gzip
+import hashlib
 import json
+import shutil
+import time
 import os
 from pathlib import Path
 import re
@@ -21,7 +25,7 @@ CAN_RE = re.compile(
     r"(?P<dlc>\d+),(?P<data>[0-9A-Fa-f]*)"
 )
 JSON_MARKER = "TRANE_JSON,"
-COLLECTOR_VERSION = 2
+COLLECTOR_VERSION = 3
 
 
 def local_now() -> datetime:
@@ -97,6 +101,35 @@ def parse_trane_line(line: str) -> dict[str, Any] | None:
     return None
 
 
+def digest(stream):
+    result = hashlib.sha256()
+    for block in iter(lambda: stream.read(1024 * 1024), b""):
+        result.update(block)
+    return result.digest()
+
+
+def verify_archive(path, chunks=()):
+    """Read through the gzip trailer and compare any surviving sources."""
+    expected = {chunk.name: chunk for chunk in chunks}
+    seen = set()
+    with gzip.open(path, "rb") as raw:
+        with tarfile.open(fileobj=raw, mode="r|") as bundle:
+            for member in bundle:
+                if not member.isfile() or member.name in seen or Path(member.name).name != member.name:
+                    raise ValueError("unexpected archive member")
+                seen.add(member.name)
+                with bundle.extractfile(member) as stream:
+                    actual = digest(stream)
+                if member.name in expected:
+                    with expected[member.name].open("rb") as source:
+                        if digest(source) != actual:
+                            raise ValueError("archive differs from source")
+        while raw.read(1024 * 1024):
+            pass
+    if not seen or expected.keys() - seen:
+        raise ValueError("missing archive member")
+
+
 class HourlyArchiveWriter:
     """Append JSONL into hourly chunks and archive completed days safely."""
 
@@ -124,7 +157,14 @@ class HourlyArchiveWriter:
         self._hour_key: str | None = None
         self.current_path: Path | None = None
 
-        self.archive_completed_days(self._now().date())
+        self.archive_worker = None
+        self.archive_safely(self._now().date())
+
+    def archive_safely(self, day):
+        try:
+            self.archive_completed_days(day)
+        except (OSError, EOFError, ValueError, tarfile.TarError) as exc:
+            print(f"Archive failed, retaining sources: {exc}", file=sys.stderr)
 
     def _hour_path(self, when: datetime) -> Path:
         return self.directory / f"{self.prefix}-{when.strftime('%Y-%m-%d-%H')}.jsonl"
@@ -150,7 +190,11 @@ class HourlyArchiveWriter:
             return
 
         self._close_current()
-        self.archive_completed_days(when.date())
+        if self._hour_key is None or self._hour_key[:10] != hour_key[:10]:
+            if self.archive_worker is None:
+                self.archive_completed_days(when.date())
+            else:
+                self.archive_worker.submit(self.archive_safely, when.date())
 
         self.current_path = self._hour_path(when)
         self._file = self.current_path.open("a", encoding="utf-8", buffering=1)
@@ -198,18 +242,13 @@ class HourlyArchiveWriter:
 
             if archive.exists():
                 try:
-                    with tarfile.open(archive, "r:gz") as existing:
-                        names = {
-                            member.name
-                            for member in existing.getmembers()
-                            if member.isfile()
-                        }
-                except (OSError, tarfile.TarError):
+                    verify_archive(archive, chunks)
+                except (OSError, EOFError, ValueError, tarfile.TarError) as exc:
+                    print(f"Keeping conflicting chunks for {day_text}: {exc}", file=sys.stderr)
                     continue
-                if all(chunk.name in names for chunk in chunks):
-                    for chunk in chunks:
-                        chunk.unlink()
-                    archived.append(archive)
+                for chunk in chunks:
+                    chunk.unlink()
+                archived.append(archive)
                 continue
 
             temp = archive.with_name(f".{archive.name}.tmp-{os.getpid()}")
@@ -217,17 +256,16 @@ class HourlyArchiveWriter:
                 with tarfile.open(temp, "w:gz") as bundle:
                     for chunk in chunks:
                         bundle.add(chunk, arcname=chunk.name, recursive=False)
-
-                with tarfile.open(temp, "r:gz") as verify:
-                    names = {
-                        member.name
-                        for member in verify.getmembers()
-                        if member.isfile()
-                    }
-                if not all(chunk.name in names for chunk in chunks):
-                    raise OSError("daily archive verification omitted an hourly chunk")
-
+                verify_archive(temp, chunks)
+                with temp.open("rb") as stream:
+                    os.fsync(stream.fileno())
                 os.replace(temp, archive)
+                if os.name == "posix":
+                    fd = os.open(self.directory, os.O_RDONLY)
+                    try:
+                        os.fsync(fd)
+                    finally:
+                        os.close(fd)
                 for chunk in chunks:
                     chunk.unlink()
                 archived.append(archive)
@@ -281,7 +319,19 @@ async def collect(args: argparse.Namespace) -> int:
         return 2
 
     output_base = args.output or default_output_base()
+    from concurrent.futures import ThreadPoolExecutor
+    output_base.parent.mkdir(parents=True, exist_ok=True)
+    if sys.platform.startswith("linux"):
+        import fcntl
+        lock = output_base.with_suffix(".lock").open("a")
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     writer = HourlyArchiveWriter(output_base, args.address)
+    worker = ThreadPoolExecutor(max_workers=1)
+    writer.archive_worker = worker
+    health = output_base.with_suffix(".live")
+    last_progress = time.monotonic()
+    last_tick = None
+    last_touch = last_progress - 10
     stop_event = asyncio.Event()
     installed_signals = install_stop_handlers(stop_event)
 
@@ -303,6 +353,7 @@ async def collect(args: argparse.Namespace) -> int:
     )
 
     def on_log(message: Any) -> None:
+        nonlocal last_progress, last_tick, last_touch
         text = message.message.decode("utf-8", "backslashreplace")
         for raw_line in text.splitlines() or [text]:
             line = ANSI_RE.sub("", raw_line).strip()
@@ -313,6 +364,12 @@ async def collect(args: argparse.Namespace) -> int:
                 record = {"type": "esphome_log", "raw": line}
             record["api_log_level"] = int(message.level)
             writer.write(record)
+            if record["type"] == "can" and "parse_warning" not in record and record["device_tick_ms"] != last_tick:
+                last_tick = record["device_tick_ms"]
+                last_progress = time.monotonic()
+                if last_progress - last_touch >= 5:
+                    health.touch()
+                    last_touch = last_progress
 
     def on_connect() -> None:
         writer.write({"type": "collector", "event": "connected"})
@@ -339,11 +396,22 @@ async def collect(args: argparse.Namespace) -> int:
     print(f"{signal_hint} to stop cleanly.")
 
     try:
-        await stop_event.wait()
+        while not stop_event.is_set():
+            try:
+                await asyncio.wait_for(stop_event.wait(), timeout=30)
+            except asyncio.TimeoutError:
+                if time.monotonic() - last_progress >= 120:
+                    print("CAN ticks stalled for 120 seconds, exiting for restart", file=sys.stderr)
+                    return 1
+                if shutil.disk_usage(writer.directory).free < 2**30:
+                    print("Less than 1 GiB capture space remains", file=sys.stderr)
     finally:
-        writer.write({"type": "collector", "event": "stop"})
-        await stop_logs()
-        writer.close()
+        try:
+            await asyncio.wait_for(stop_logs(), timeout=10)
+            writer.write({"type": "collector", "event": "stop"})
+        finally:
+            writer.close()
+            worker.shutdown()
         print("Capture stopped cleanly.")
 
     return 0
