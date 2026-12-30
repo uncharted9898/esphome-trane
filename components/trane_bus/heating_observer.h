@@ -57,6 +57,8 @@ struct HeatingObserver {
   }
 
   static std::string demand(const std::string &value) {
+    if (value == "AC Stage 1") return "Cooling 1";
+    if (value == "AC Stage 2") return "Cooling 2";
     if (value == "--") return "Idle";
     if (value == "ID Stage 1") return "Indoor only 1";
     if (value == "ID Stage 2") return "Indoor only 2";

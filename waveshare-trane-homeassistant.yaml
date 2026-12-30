@@ -122,8 +122,11 @@ canbus:
         then:
           - lambda: |-
               char bytes[17] = {0};
-              for (size_t i = 0; i < x.size() && i < 8; i++)
-                snprintf(bytes + (i * 2), sizeof(bytes) - (i * 2), "%02X", x[i]);
+              static constexpr char digits[] = "0123456789ABCDEF";
+              for (size_t i = 0; i < x.size() && i < 8; i++) {
+                bytes[2*i] = digits[x[i] >> 4];
+                bytes[2*i+1] = digits[x[i] & 15];
+              }
               ESP_LOGI("trane_wire", "TRANE_CAN_LIVE,S,%lu,%03lX,%u,%s",
                        static_cast<unsigned long>(millis()),
                        static_cast<unsigned long>(can_id),
@@ -151,8 +154,11 @@ canbus:
         then:
           - lambda: |-
               char bytes[17] = {0};
-              for (size_t i = 0; i < x.size() && i < 8; i++)
-                snprintf(bytes + (i * 2), sizeof(bytes) - (i * 2), "%02X", x[i]);
+              static constexpr char digits[] = "0123456789ABCDEF";
+              for (size_t i = 0; i < x.size() && i < 8; i++) {
+                bytes[2*i] = digits[x[i] >> 4];
+                bytes[2*i+1] = digits[x[i] & 15];
+              }
               ESP_LOGI("trane_wire", "TRANE_CAN_LIVE,E,%lu,%08lX,%u,%s",
                        static_cast<unsigned long>(millis()),
                        static_cast<unsigned long>(can_id),
@@ -340,16 +346,16 @@ trane_bus:
             !v.empty() && v.size() <= 10 && v.find_first_not_of("0123456789") == std::string::npos) {
           const auto heap = strtoull(v.c_str(), nullptr, 10);
           if (heap <= 0xffffffffULL) {
-            static int64_t previous = -1;
-            if (previous >= 0)
-              id(trane_heap_change).publish_state(static_cast<int64_t>(heap) - previous);
-            previous = heap;
+            auto &op = id(trane_link).operation();
+            if (op.heap.valid)
+              id(trane_heap_change).publish_state(static_cast<int64_t>(heap) - op.heap_value);
+            op.report_heap(millis(), heap);
             id(trane_heap_remaining).publish_state(heap);
           }
         }
 
         size_t p = j.find("\"SystemOpStatus\"");
-        if (p != std::string::npos) {
+        if (can_id == 0x649 && p != std::string::npos) {
           size_t e = object_end(p);
           if (get_value("A", p, e, v)) id(trane_system_state).publish_state(v);
           if (get_value("B", p, e, v)) {
@@ -360,6 +366,7 @@ trane_bus:
           }
           if (get_value("C", p, e, v)) {
             id(trane_system_demand_stage).publish_state(v);
+            id(trane_link).operation().demand(v, millis());
             id(trane_stage_summary).publish_state(esphome::trane_bus::HeatingObserver::demand(v));
           }
           if (get_value("D", p, e, v)) {
@@ -488,15 +495,17 @@ trane_bus:
             for (int slot = 1; slot <= 2; slot++) {
               size_t aid = j.find("\"AlarmId\":\"", cursor);
               if (aid == std::string::npos || aid >= e) break;
-              if (get_value("AlarmId", aid, e, v)) {
+              const size_t next = j.find("\"AlarmId\":\"", aid + 11);
+              const size_t limit = next < e ? next : e;
+              if (get_value("AlarmId", aid, limit, v)) {
                 if (slot == 1) id(trane_alarm_id_1).publish_state(v);
                 else id(trane_alarm_id_2).publish_state(v);
               }
-              if (get_value("Origin", aid, e, v)) {
+              if (get_value("Origin", aid, limit, v)) {
                 if (slot == 1) id(trane_alarm_origin_1).publish_state(v);
                 else id(trane_alarm_origin_2).publish_state(v);
               }
-              if (get_value("Level", aid, e, v)) {
+              if (get_value("Level", aid, limit, v)) {
                 if (slot == 1) id(trane_alarm_level_1).publish_state(v);
                 else id(trane_alarm_level_2).publish_state(v);
               }
@@ -661,6 +670,468 @@ binary_sensor:
 
 sensor:
   - platform: template
+    name: "Supply Minus Return"
+    device_id: dev_air_handler
+    update_interval: 30s
+    state_class: measurement
+    accuracy_decimals: 1
+    unit_of_measurement: "°F"
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.air.fresh(millis()) ? op.rise : NAN;
+
+  - platform: template
+    name: "Compressor Starts"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 0
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.compressor.starts;
+
+  - platform: template
+    name: "Stator Enable Starts"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 0
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.stator.starts;
+
+  - platform: template
+    name: "Defrost Candidates Completed"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 0
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.completed;
+
+  - platform: template
+    name: "Interrupted Defrost Candidates"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 0
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.interrupted;
+
+  - platform: template
+    name: "Defrost Tracking Gaps"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 0
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.lost;
+
+  - platform: template
+    name: "Compressor Feedback Gaps"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 0
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.compressor.gaps;
+
+  - platform: template
+    name: "Compressor Runtime"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.compressor.runtime / 1000.0f;
+
+  - platform: template
+    name: "Heating Request Compressor Runtime"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.heat / 1000.0f;
+
+  - platform: template
+    name: "Cooling Request Compressor Runtime"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.cool / 1000.0f;
+
+  - platform: template
+    name: "Outdoor Fan Runtime"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.fan.runtime / 1000.0f;
+
+  - platform: template
+    name: "Stator Enable Runtime"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.stator.runtime / 1000.0f;
+
+  - platform: template
+    name: "Defrost Candidate Runtime"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.defrost / 1000.0f;
+
+  - platform: template
+    name: "Indoor Blower Runtime"
+    device_id: dev_air_handler
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.blower.runtime / 1000.0f;
+
+  - platform: template
+    name: "Current Compressor Cycle"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: measurement
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    device_class: duration
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.compressor.cycle(millis(), 0);
+
+  - platform: template
+    name: "Last Complete Compressor Cycle"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: measurement
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    device_class: duration
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.compressor.cycle(millis(), 1);
+
+  - platform: template
+    name: "Time Since Complete Cycle"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: measurement
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    device_class: duration
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.compressor.cycle(millis(), 2);
+
+  - platform: template
+    name: "Last Defrost Fan Stop"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: measurement
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    device_class: duration
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.completed ? op.last_defrost / 1000.0f : NAN;
+
+  - platform: template
+    name: "Peak Compressor Speed"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: measurement
+    accuracy_decimals: 1
+    unit_of_measurement: "RPS"
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.peak ? op.peak : NAN;
+
+  - platform: template
+    name: "Mean Running Compressor Speed"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: measurement
+    accuracy_decimals: 1
+    unit_of_measurement: "RPS"
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.compressor.runtime ? op.speed_ms / op.compressor.runtime : NAN;
+
+  - platform: template
+    name: "Outdoor Input Observed Energy"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 4
+    unit_of_measurement: "kWh"
+    device_class: energy
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.outdoor_power.kwh();
+
+  - platform: template
+    name: "Outdoor Input Power Coverage"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.outdoor_power.covered / 1000.0f;
+
+  - platform: template
+    name: "Blower Observed Energy"
+    device_id: dev_air_handler
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 4
+    unit_of_measurement: "kWh"
+    device_class: energy
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.blower_power.kwh();
+
+  - platform: template
+    name: "Blower Power Coverage"
+    device_id: dev_air_handler
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.blower_power.covered / 1000.0f;
+
+  - platform: template
+    name: "AC1 Recent Demand With Blower"
+    device_id: dev_sc360
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    entity_category: diagnostic
+    disabled_by_default: true
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.stage_ms[1] / 1000.0f;
+
+  - platform: template
+    name: "AC2 Recent Demand With Blower"
+    device_id: dev_sc360
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    entity_category: diagnostic
+    disabled_by_default: true
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.stage_ms[2] / 1000.0f;
+
+  - platform: template
+    name: "HP1 Recent Demand With Blower"
+    device_id: dev_sc360
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    entity_category: diagnostic
+    disabled_by_default: true
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.stage_ms[3] / 1000.0f;
+
+  - platform: template
+    name: "HP2 Recent Demand With Blower"
+    device_id: dev_sc360
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    entity_category: diagnostic
+    disabled_by_default: true
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.stage_ms[4] / 1000.0f;
+
+  - platform: template
+    name: "ID1 Recent Demand With Blower"
+    device_id: dev_sc360
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    entity_category: diagnostic
+    disabled_by_default: true
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.stage_ms[5] / 1000.0f;
+
+  - platform: template
+    name: "ID2 Recent Demand With Blower"
+    device_id: dev_sc360
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    entity_category: diagnostic
+    disabled_by_default: true
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.stage_ms[6] / 1000.0f;
+
+  - platform: template
+    name: "HP1 ID1 Recent Demand With Blower"
+    device_id: dev_sc360
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    entity_category: diagnostic
+    disabled_by_default: true
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.stage_ms[7] / 1000.0f;
+
+  - platform: template
+    name: "HP1 ID2 Recent Demand With Blower"
+    device_id: dev_sc360
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    entity_category: diagnostic
+    disabled_by_default: true
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.stage_ms[8] / 1000.0f;
+
+  - platform: template
+    name: "HP2 ID1 Recent Demand With Blower"
+    device_id: dev_sc360
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    entity_category: diagnostic
+    disabled_by_default: true
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.stage_ms[9] / 1000.0f;
+
+  - platform: template
+    name: "HP2 ID2 Recent Demand With Blower"
+    device_id: dev_sc360
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    entity_category: diagnostic
+    disabled_by_default: true
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.stage_ms[10] / 1000.0f;
+
+  - platform: template
+    name: "CANopen Boot Reports"
+    device_id: dev_discovery
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.boots;
+
+  - platform: template
+    name: "NMT Reset Requests"
+    device_id: dev_discovery
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.resets;
+
+  - platform: template
+    name: "WWDTReset Reports"
+    device_id: dev_discovery
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.watchdog;
+
+  - platform: template
+    name: "DebugUI 516096 Drops"
+    device_id: dev_discovery
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.heap_steps;
+
+  - platform: template
+    name: "Last Boot Node"
+    device_id: dev_discovery
+    update_interval: 30s
+    state_class: measurement
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.last_node ? op.last_node : NAN;
+
+  - platform: template
+    name: "DebugUI Report Interval"
+    device_id: dev_discovery
+    update_interval: 30s
+    state_class: measurement
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    device_class: duration
+    entity_category: diagnostic
+    lambda: |-
+      const auto &op = id(trane_link).operation();
+      return op.heap.valid && op.heap_interval ? op.heap_interval / 1000.0f : NAN;
+
+  - platform: template
     id: trane_heap_remaining
     name: "DebugUI HiHeapRemaining Raw"
     device_id: dev_discovery
@@ -784,6 +1255,12 @@ sensor:
     lambda: 'return id(trane_link).get_capture_overwrites();'
 
 text_sensor:
+  - platform: template
+    name: "Observed Operation"
+    device_id: dev_sc360
+    update_interval: 2s
+    lambda: 'return {id(trane_link).operation().state(millis())};'
+
   - platform: template
     id: trane_stage_summary
     name: "Last Reported Equipment Stage"

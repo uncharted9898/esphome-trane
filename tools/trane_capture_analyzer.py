@@ -338,10 +338,18 @@ def _feed_sdo_response(state: SegmentedState, data: bytes) -> None:
 def reassemble_json(frames: Sequence[Frame]) -> list[dict[str, object]]:
     states = {can_id: SegmentedState() for can_id in SEGMENTED_JSON_IDS}
     messages: list[dict[str, object]] = []
+    last = {}
+    fragment = b""
+    start = 0
     for frame in frames:
         if frame.kind != "S":
             continue
 
+        if ((0x701 <= frame.can_id <= 0x705 and frame.data == bytes(1)) or
+                (frame.can_id == 0 and len(frame.data) == 2 and frame.data[0] in (129, 130))):
+            for state in states.values():
+                state.reset()
+            fragment = b""
         request_id: int | None = None
         response = False
         if frame.can_id in states:
@@ -355,6 +363,9 @@ def reassemble_json(frames: Sequence[Frame]) -> list[dict[str, object]]:
             continue
 
         state = states[request_id]
+        if request_id in last and _elapsed_ms(frame.tick_ms, last[request_id]) > 5000:
+            state.reset()
+        last[request_id] = frame.tick_ms
         if response:
             _feed_sdo_response(state, frame.data)
             continue
@@ -367,9 +378,21 @@ def reassemble_json(frames: Sequence[Frame]) -> list[dict[str, object]]:
         if complete is None:
             continue
 
+        if request_id == 0x649:
+            if complete.startswith("{") or _elapsed_ms(frame.tick_ms, start) > 5000:
+                fragment = b""
+            if fragment:
+                complete = fragment.decode() + complete
+                fragment = b""
+                if len(complete.encode()) > 4096:
+                    continue
         try:
             parsed = json.loads(complete)
         except json.JSONDecodeError:
+            if (request_id == 0x649 and len(complete.encode()) == 2048
+                    and complete.startswith(('{"WifiList":', '{"Schedule":'))):
+                fragment = complete.encode()
+                start = frame.tick_ms
             continue
         messages.append(
             {

@@ -11,8 +11,11 @@ RAW = (ROOT / "waveshare-trane-target-raw.yaml").read_text()
 def test_extra_package_preserves_established_surface_and_adds_target_discovery():
     assert "waveshare-trane-known-telemetry-extra-base.yaml" in AGGREGATOR
     assert "waveshare-trane-target-discovery.yaml" in AGGREGATOR
-    assert "waveshare-trane-target-raw.yaml" in AGGREGATOR
-    assert AGGREGATOR.count("refresh: always") >= 3
+    debug = (ROOT / "waveshare-trane-homeassistant-debug.yaml").read_text()
+    assert "waveshare-trane-target-raw.yaml" not in AGGREGATOR
+    assert "waveshare-trane-target-raw.yaml" in debug
+    assert AGGREGATOR.count("refresh: always") >= 2
+    assert debug.count("refresh: always") >= 2
 
     # Representative historical declarations prove that the original package
     # was preserved instead of being replaced by a reduced discovery-only file.
@@ -26,17 +29,17 @@ def test_extra_package_preserves_established_surface_and_adds_target_discovery()
 
 
 def test_target_discovery_exposes_qualified_blower_electrical_fields():
-    for token in (
-        'name: "0x318 Blower Input Current"',
-        'name: "0x280 Blower Power Factor Candidate"',
-        'name: "Blower V I PF Calculated Power"',
-        'name: "0x318 U16 2 Candidate"',
-        'name: "0x318 U16 3 Candidate"',
+    # Active captures at 2.5 rule out a literal PF. Verify direct power.
+    for name, source in (
+        ("Blower Motor Current", "get_last_float_le_or_nan(0x318, 0)"),
+        ("Blower Motor Speed", "get_last_u16_le_or_nan(0x318, 4)"),
+        ("0x318 Word 3 Candidate", "get_last_u16_le_or_nan(0x318, 6)"),
+        ("Blower Power", "get_last_float_le_or_nan(0x320, 0)"),
     ):
-        assert token in TARGET
-
-    assert 'pf <= 0.0f || pf > 1.0f' in TARGET
-    assert 'return volts * amps * pf;' in TARGET
+        declaration = (TARGET + BASE).split(f'name: "{name}"', 1)[1].split("- platform:", 1)[0]
+        assert source in declaration
+    assert "return volts * amps * pf;" not in TARGET + BASE
+    assert "Blower Power Factor" not in TARGET + BASE
 
 
 def test_target_discovery_surfaces_canopen_without_guessing_device_roles():
@@ -64,8 +67,8 @@ def test_unresolved_target_families_stay_raw_and_disabled():
         'name: "Last 0x4C0 Raw"',
         'name: "Last 0x4C5 Raw"',
         'name: "Last 0x540 Cold Boot Raw"',
-        'name: "Last SDO-like 0x5A1 Raw"',
-        'name: "Last SDO-like 0x621 Raw"',
+        'name: "Last CANopen SDO Response 0x5A1 Raw"',
+        'name: "Last CANopen SDO Request 0x621 Raw"',
     ):
         assert token in RAW
     assert RAW.count("disabled_by_default: true") >= 30

@@ -353,7 +353,7 @@ class KnownTelemetryContractTests(unittest.TestCase):
             'case 0: return {"No Compressor Request"};',
             'case 1: return {"Cooling Compressor Request"};',
             'case 2: return {"Heating Compressor Request"};',
-            'case 3: return {"HP + Indoor Stage 2 Request (Observed)"};',
+            'case 3: return {"Code 3 Defrost-Related Request Candidate"};',
             'default: return {"Unqualified Request Code"};',
         ):
             self.assertIn(code, EXTRA_BASE)

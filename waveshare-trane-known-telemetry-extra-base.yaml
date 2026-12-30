@@ -217,7 +217,7 @@ sensor:
     entity_category: diagnostic
     disabled_by_default: true
     update_interval: 2s
-    lambda: 'return id(trane_link).get_last_u16_le_or_nan(0x281, 0);'
+    lambda: 'return id(trane_link).operation().request.fresh(millis()) ? id(trane_link).get_last_u16_le_or_nan(0x281, 0) : NAN;'
     device_id: dev_air_handler
   - platform: template
     id: trane_281_u16_1
@@ -227,7 +227,7 @@ sensor:
     entity_category: diagnostic
     disabled_by_default: true
     update_interval: 2s
-    lambda: 'return id(trane_link).get_last_u16_le_or_nan(0x281, 2);'
+    lambda: 'return id(trane_link).operation().request.fresh(millis()) ? id(trane_link).get_last_u16_le_or_nan(0x281, 2) : NAN;'
     device_id: dev_air_handler
   - platform: template
     id: trane_281_u16_2
@@ -237,7 +237,7 @@ sensor:
     entity_category: diagnostic
     disabled_by_default: true
     update_interval: 2s
-    lambda: 'return id(trane_link).get_last_u16_le_or_nan(0x281, 4);'
+    lambda: 'return id(trane_link).operation().request.fresh(millis()) ? id(trane_link).get_last_u16_le_or_nan(0x281, 4) : NAN;'
     device_id: dev_air_handler
   # Bytes 6 and 7 are separate target-observed fields. The LE u16 view at
   # offset 6 is retained only as a raw compatibility surface; it is literally
@@ -251,7 +251,7 @@ sensor:
     entity_category: diagnostic
     disabled_by_default: true
     update_interval: 2s
-    lambda: 'return id(trane_link).get_last_u16_le_or_nan(0x281, 6);'
+    lambda: 'return id(trane_link).operation().request.fresh(millis()) ? id(trane_link).get_last_u16_le_or_nan(0x281, 6) : NAN;'
     device_id: dev_air_handler
 
   # Structured OdStatus.CompDemandPercent matched this byte exactly across
@@ -267,7 +267,7 @@ sensor:
     entity_category: diagnostic
     disabled_by_default: true
     update_interval: 2s
-    lambda: 'return id(trane_link).get_last_byte_or_nan(0x281, 6);'
+    lambda: 'return id(trane_link).operation().request.fresh(millis()) ? id(trane_link).get_last_byte_or_nan(0x281, 6) : NAN;'
     device_id: dev_heat_pump
 
   # Source byte is retained for HA entity compatibility. On October 17,
@@ -287,7 +287,7 @@ sensor:
     entity_category: diagnostic
     disabled_by_default: true
     update_interval: 2s
-    lambda: 'return id(trane_link).get_last_byte_or_nan(0x281, 7);'
+    lambda: 'return id(trane_link).operation().request.fresh(millis()) ? id(trane_link).get_last_byte_or_nan(0x281, 7) : NAN;'
     device_id: dev_air_handler
 
   - platform: template
@@ -340,7 +340,7 @@ sensor:
     entity_category: diagnostic
     disabled_by_default: true
     update_interval: 2s
-    lambda: 'return id(trane_link).get_last_float_le_or_nan(0x318, 0);'
+    lambda: 'return id(trane_link).operation().blower.sample.fresh(millis()) ? id(trane_link).get_last_float_le_or_nan(0x318, 0) : NAN;'
     device_id: dev_air_handler
   - platform: template
     id: trane_320_float1
@@ -350,7 +350,7 @@ sensor:
     state_class: measurement
     accuracy_decimals: 2
     update_interval: 2s
-    lambda: 'return id(trane_link).get_last_float_le_or_nan(0x320, 0);'
+    lambda: 'return id(trane_link).operation().blower_power.sample.fresh(millis()) ? id(trane_link).get_last_float_le_or_nan(0x320, 0) : NAN;'
     device_id: dev_air_handler
 
   # 5TWV0X outdoor telemetry ------------------------------------------------
@@ -412,7 +412,7 @@ sensor:
     state_class: measurement
     accuracy_decimals: 2
     update_interval: 2s
-    lambda: 'return id(trane_link).get_last_float_le_or_nan(0x384, 0);'
+    lambda: 'return id(trane_link).operation().compressor.sample.fresh(millis()) ? id(trane_link).get_last_float_le_or_nan(0x384, 0) : NAN;'
     device_id: dev_heat_pump
   - platform: template
     id: trane_384_u16_2
@@ -422,7 +422,7 @@ sensor:
     state_class: measurement
     accuracy_decimals: 0
     update_interval: 2s
-    lambda: 'return id(trane_link).get_last_u16_le_or_nan(0x384, 4);'
+    lambda: 'return id(trane_link).operation().compressor.sample.fresh(millis()) ? id(trane_link).get_last_u16_le_or_nan(0x384, 4) : NAN;'
     device_id: dev_heat_pump
   - platform: template
     id: trane_384_u16_3
@@ -431,7 +431,7 @@ sensor:
     state_class: measurement
     accuracy_decimals: 0
     update_interval: 2s
-    lambda: 'return id(trane_link).get_last_u16_le_or_nan(0x384, 6);'
+    lambda: 'return id(trane_link).operation().compressor.sample.fresh(millis()) ? id(trane_link).get_last_u16_le_or_nan(0x384, 6) : NAN;'
     device_id: dev_heat_pump
   - platform: template
     id: trane_385_float1
@@ -540,7 +540,7 @@ sensor:
     state_class: measurement
     accuracy_decimals: 1
     update_interval: 2s
-    lambda: 'return id(trane_link).get_last_float_le_or_nan(0x38C, 4);'
+    lambda: 'return id(trane_link).operation().outdoor_power.sample.fresh(millis()) ? id(trane_link).get_last_float_le_or_nan(0x38C, 4) : NAN;'
     device_id: dev_heat_pump
   - platform: template
     id: trane_38f_float2
@@ -782,13 +782,14 @@ text_sensor:
     update_interval: 2s
     device_id: dev_air_handler
     lambda: |-
+      if (!id(trane_link).operation().request.fresh(millis())) return {"Unavailable"};
       const float value = id(trane_link).get_last_byte_or_nan(0x281, 7);
       if (!std::isfinite(value)) return {"Unavailable"};
       switch (static_cast<int>(value)) {
         case 0: return {"No Compressor Request"};
         case 1: return {"Cooling Compressor Request"};
         case 2: return {"Heating Compressor Request"};
-        case 3: return {"HP + Indoor Stage 2 Request (Observed)"};
+        case 3: return {"Code 3 Defrost-Related Request Candidate"};
         default: return {"Unqualified Request Code"};
       }
 

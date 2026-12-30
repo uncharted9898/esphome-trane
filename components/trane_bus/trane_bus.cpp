@@ -30,9 +30,16 @@ void TraneBus::setup() {
   if (capture_capacity_ > 0)
     capture_frames_.reserve(capture_capacity_);
 
-  canbus_->add_callback([this](uint32_t can_id, bool extended_id, bool rtr, const std::vector<uint8_t> &data) {
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+  canbus_->add_frame_callback([this](const canbus::CanFrame &frame) {
+    this->on_can_frame_(frame.can_id, frame.use_extended_id, frame.remote_transmission_request,
+                        RxBytes(frame.data, frame.payload_length()));
+  });
+#else
+  canbus_->add_callback([this](uint32_t can_id, bool extended_id, bool rtr, RxBytes data) {
     this->on_can_frame_(can_id, extended_id, rtr, data);
   });
+#endif
 }
 
 void TraneBus::loop() {
@@ -113,6 +120,8 @@ void TraneBus::dump_capture() const {
 
 void TraneBus::clear_id_census() {
   heating_ = {};
+  operation_.invalidate();
+  for (auto &node : operation_.heartbeat) node.valid = false;
   id_counts_.fill(0);
   id_last_dlc_.fill(0);
   for (auto &payload : id_last_data_)
@@ -309,6 +318,7 @@ bool TraneBus::is_known_trane_id_(uint32_t can_id) const {
     case 0x320:
     case 0x328:
     case 0x330:
+    case 0x390:
     case 0x3C0:
     case 0x3D0:
     case 0x3E0:
@@ -334,21 +344,35 @@ bool TraneBus::is_known_trane_id_(uint32_t can_id) const {
   }
 }
 
-void TraneBus::observe_standard_frame_(uint32_t can_id, const std::vector<uint8_t> &data) {
+void TraneBus::observe_standard_frame_(uint32_t can_id, RxBytes data) {
   if (can_id >= STANDARD_CAN_ID_COUNT)
     return;
   if (id_counts_[can_id] == 0)
     unique_standard_ids_seen_++;
   id_counts_[can_id]++;
-  heating_.observe(can_id, millis());
+  const auto now = millis();
+  heating_.observe(can_id, now);
   const uint8_t dlc = static_cast<uint8_t>(std::min<size_t>(data.size(), 8));
   id_last_dlc_[can_id] = dlc;
   id_last_data_[can_id].fill(0);
   for (uint8_t i = 0; i < dlc; i++)
     id_last_data_[can_id][i] = data[i];
+  operation_.receive(*this, can_id, now);
+  if ((can_id >= 0x701 && can_id <= 0x705 && dlc == 1 && data[0] == 0) ||
+      (can_id == 0 && dlc == 2 && (data[0] == 0x81 || data[0] == 0x82))) {
+    heating_ = {};
+    last_sc360_frame_ms_ = 0;
+    if (sdo_tx_.active()) abort_sdo_tx_("network reset");
+    if (pending_ack_) {
+      ack_error_++;
+      clear_pending_ack_();
+    }
+    for (auto *rx : {&rx_601_, &rx_621_, &rx_641_, &rx_649_}) rx->reset();
+    wifi_list_fragments_.reset();
+  }
 }
 
-void TraneBus::capture_frame_(uint32_t can_id, const std::vector<uint8_t> &data) {
+void TraneBus::capture_frame_(uint32_t can_id, RxBytes data) {
   if (!capture_enabled_ || capture_capacity_ == 0)
     return;
 
@@ -371,7 +395,7 @@ void TraneBus::capture_frame_(uint32_t can_id, const std::vector<uint8_t> &data)
   capture_overwrites_++;
 }
 
-void TraneBus::on_can_frame_(uint32_t can_id, bool extended_id, bool rtr, const std::vector<uint8_t> &data) {
+void TraneBus::on_can_frame_(uint32_t can_id, bool extended_id, bool rtr, RxBytes data) {
   rx_frames_++;
   if (extended_id || rtr)
     return;
@@ -429,6 +453,12 @@ void TraneBus::on_can_frame_(uint32_t can_id, bool extended_id, bool rtr, const 
     this->handle_sdo_tx_response_(data);
 
   if (sdo_state != nullptr) {
+    const auto now = millis();
+    if (sdo_state->expected_len && uint32_t(now - sdo_state->last_activity) > 5000) {
+      sdo_state->reset();
+      rx_transport_errors_++;
+    }
+    sdo_state->last_activity = now;
     if (sdo_response) {
       feed_sdo_json_response_(*sdo_state, data);
     } else {
@@ -442,7 +472,7 @@ void TraneBus::on_can_frame_(uint32_t can_id, bool extended_id, bool rtr, const 
   }
 }
 
-bool TraneBus::feed_segmented_json_(SegmentedRxState &state, const std::vector<uint8_t> &data,
+bool TraneBus::feed_segmented_json_(SegmentedRxState &state, RxBytes data,
                                     std::string &complete) {
   complete.clear();
   if (data.empty())
@@ -473,6 +503,15 @@ bool TraneBus::feed_segmented_json_(SegmentedRxState &state, const std::vector<u
       return true;
     return rx.saw_trailing_nul && rx.buffer.size() + 1U == rx.expected_len;
   };
+
+  // A missed segment left the November RC transfer behind a stale header.
+  // Never interpret a live block sequence number as a new initiation.
+  if (state.mode == SegmentedRxState::Mode::SEGMENTED_DOWNLOAD && data.size() == 8 &&
+      (marker == 0x21 || marker == 0xC2) && is_trane_json_object() &&
+      indicated_json_length() && indicated_json_length() <= MAX_RX_JSON_PAYLOAD) {
+    rx_transport_errors_++;
+    state.reset();
+  }
 
   if (state.expected_len != 0) {
     if (state.mode == SegmentedRxState::Mode::SEGMENTED_DOWNLOAD) {
@@ -617,7 +656,7 @@ bool TraneBus::feed_segmented_json_(SegmentedRxState &state, const std::vector<u
   return false;
 }
 
-void TraneBus::feed_sdo_json_response_(SegmentedRxState &state, const std::vector<uint8_t> &data) {
+void TraneBus::feed_sdo_json_response_(SegmentedRxState &state, RxBytes data) {
   if (data.empty() || state.expected_len == 0)
     return;
 
@@ -710,6 +749,8 @@ void TraneBus::handle_json_message_(uint32_t can_id, const std::string &json) {
     return;
   }
 
+  if (can_id == 0x641 && json == "{\"RC\":\"WWDTReset\"}") operation_.watchdog++;
+  last_json_root_.clear();
   last_json_can_id_ = can_id;
   last_json_ms_ = millis();
   const size_t root_start = json.find('"');
@@ -750,13 +791,12 @@ void TraneBus::handle_json_message_(uint32_t can_id, const std::string &json) {
 }
 
 void TraneBus::handle_641_message_(const std::string &json) {
-  const auto ack_pos = json.find("\"Ack\":");
-  if (ack_pos == std::string::npos || !pending_ack_)
+  // An unrelated nested Ack or a longer value starting with 200 cannot
+  // confirm a pending write. Only the captured standalone form qualifies.
+  if (!pending_ack_ || json.size() != 13 || json.compare(0, 8, "{\"Ack\":\"") != 0 ||
+      json.compare(11, 2, "\"}") != 0 || json.find_first_not_of("0123456789", 8) != 11)
     return;
-  size_t value = ack_pos + 6;
-  while (value < json.size() && (json[value] == ' ' || json[value] == '\"'))
-    value++;
-  const bool ok = value + 3 <= json.size() && json.compare(value, 3, "200") == 0;
+  const bool ok = json.compare(8, 3, "200") == 0;
   if (ok) {
     ack_ok_++;
     ESP_LOGI(TAG, "SC360 acknowledged %s", pending_kind_.c_str());
@@ -935,7 +975,7 @@ bool TraneBus::send_sdo_end_request_() {
   return true;
 }
 
-void TraneBus::handle_sdo_tx_response_(const std::vector<uint8_t> &data) {
+void TraneBus::handle_sdo_tx_response_(RxBytes data) {
   if (!sdo_tx_.active() || data.empty())
     return;
 
@@ -1101,7 +1141,7 @@ bool TraneBus::set_setpoints(float heat_f, float cool_f, int zone, int hold_type
   }
 
   char payload[180];
-  // Preserve the exact field order observed in 14 stock writes through October 19, including Hsp=68 F.
+  // Preserve the exact field order observed in 14 stock writes through October 19 and subsequent captures.
   snprintf(payload, sizeof(payload),
            "{\"SpOverride\":{\"Put\":{\"%d\":{\"Csp\":\"%.0f\",\"Hsp\":\"%.0f\",\"HoldType\":\"%d\",\"Source\":\"%d\"}}}}",
            zone, cool_f, heat_f, hold_type, source);
@@ -1111,7 +1151,7 @@ bool TraneBus::set_setpoints(float heat_f, float cool_f, int zone, int hold_type
 bool TraneBus::set_indoor_fan_enabled(bool enabled) {
   char payload[96];
   snprintf(payload, sizeof(payload),
-           "{\"IndoorSettings\":{\"Put\":{\"1\":{\"A\":\"%d\"}}}}}",
+           "{\"IndoorSettings\":{\"Put\":{\"1\":{\"A\":\"%d\"}}}}",
            enabled ? 1 : 0);
   return this->start_qualified_sdo_write_(
       payload, "indoor-fan-enable", qualified_indoor_fan_tx_enabled_,
@@ -1128,7 +1168,7 @@ bool TraneBus::set_indoor_fan_percent(int percent) {
   }
   char payload[96];
   snprintf(payload, sizeof(payload),
-           "{\"IndoorSettings\":{\"Put\":{\"1\":{\"C\":\"%d\"}}}}}",
+           "{\"IndoorSettings\":{\"Put\":{\"1\":{\"C\":\"%d\"}}}}",
            percent);
   return this->start_qualified_sdo_write_(
       payload, "indoor-fan-percent", qualified_indoor_fan_tx_enabled_,

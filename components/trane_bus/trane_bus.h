@@ -3,10 +3,15 @@
 #include "esphome/core/automation.h"
 #include "wifi_list_fragment_assembler.h"
 #include "heating_observer.h"
+#include "operation.h"
 #include "esphome/core/component.h"
 #include "esphome/core/hal.h"
 #include "esphome/components/canbus/canbus.h"
 
+#include "esphome/core/version.h"
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+#include <span>
+#endif
 #include <array>
 #include <cstdint>
 #include <string>
@@ -14,6 +19,14 @@
 
 namespace esphome {
 namespace trane_bus {
+
+// This view is valid only inside the receive callback. The ring and
+// census own their persistent copies.
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+using RxBytes = std::span<const uint8_t>;
+#else
+using RxBytes = const std::vector<uint8_t> &;
+#endif
 
 class TraneBus : public Component {
  public:
@@ -75,6 +88,7 @@ class TraneBus : public Component {
   // They keep the latest standard-frame payload for every 11-bit CAN ID so
   // candidate telemetry can be exposed in YAML without teaching the transport
   // layer unproven semantics.
+  Operation &operation() { return operation_; }
   std::string defrost_phase() const { return heating_.phase(*this, millis()); }
   std::string stator_state() const { return heating_.stator_state(*this, millis()); }
   void clear_id_census();
@@ -140,6 +154,7 @@ class TraneBus : public Component {
     size_t expected_len{0};
     Mode mode{Mode::IDLE};
     uint8_t expected_seq{1};
+    uint32_t last_activity{};
     uint8_t expected_toggle{0};
     uint8_t block_size{0};
     uint8_t block_last_seq{0};
@@ -213,17 +228,17 @@ class TraneBus : public Component {
                                   bool qualified_gate, const char *gate_name);
   bool start_setpoint_sdo_write_(const std::string &payload);
   void service_sdo_tx_();
-  void handle_sdo_tx_response_(const std::vector<uint8_t> &data);
+  void handle_sdo_tx_response_(RxBytes data);
   void abort_sdo_tx_(const char *reason);
   bool send_sdo_end_request_();
   bool validate_payload_shape_(const std::string &payload) const;
   bool validate_profile_name_(const std::string &profile) const;
   bool is_known_trane_id_(uint32_t can_id) const;
-  void on_can_frame_(uint32_t can_id, bool extended_id, bool rtr, const std::vector<uint8_t> &data);
-  void observe_standard_frame_(uint32_t can_id, const std::vector<uint8_t> &data);
-  void capture_frame_(uint32_t can_id, const std::vector<uint8_t> &data);
-  bool feed_segmented_json_(SegmentedRxState &state, const std::vector<uint8_t> &data, std::string &complete);
-  void feed_sdo_json_response_(SegmentedRxState &state, const std::vector<uint8_t> &data);
+  void on_can_frame_(uint32_t can_id, bool extended_id, bool rtr, RxBytes data);
+  void observe_standard_frame_(uint32_t can_id, RxBytes data);
+  void capture_frame_(uint32_t can_id, RxBytes data);
+  bool feed_segmented_json_(SegmentedRxState &state, RxBytes data, std::string &complete);
+  void feed_sdo_json_response_(SegmentedRxState &state, RxBytes data);
   void handle_json_message_(uint32_t can_id, const std::string &json);
   void remember_json_snapshot_(const std::string &root, const std::string &json);
   void handle_641_message_(const std::string &json);
@@ -290,6 +305,7 @@ class TraneBus : public Component {
   uint32_t trane_frames_{0};
   uint32_t sc360_frames_{0};
   HeatingObserver heating_{};
+  Operation operation_{};
   uint32_t rx_json_messages_{0};
   uint32_t tx_attempts_{0};
   uint32_t tx_blocked_{0};

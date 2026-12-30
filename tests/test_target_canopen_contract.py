@@ -34,13 +34,21 @@ def test_cold_boot_canopen_ids_are_not_reported_as_novel():
 def test_target_sdo_json_channels_remain_receive_only():
     # 0x601 is a target-observed CANopen SDO JSON receive channel. The legacy
     # application writer is fail-closed until a qualified SDO client exists.
-    assert "can_id == 0x601 || can_id == 0x621 || can_id == 0x641 || can_id == 0x649" in CPP
+    dispatch = CPP.split("void TraneBus::on_can_frame_", 1)[1].split("bool TraneBus::feed_segmented_json_", 1)[0]
+    for channel in ("601", "621", "641", "649"):
+        response = f"{int(channel, 16) - 128:X}"
+        pair = dispatch.split(f"case 0x{channel}:", 1)[1].split("break;", 1)[0]
+        assert f"case 0x{response}:" in pair
+        assert f"sdo_state = &rx_{channel}_" in pair
+        assert f"sdo_response = can_id == 0x{response}" in pair
     assert "state = &rx_601_" in CPP
     assert "send_data(0x601" not in CPP
     tx = CPP.split("bool TraneBus::send_json_internal_", 1)[1].split(
         "bool TraneBus::send_json(const std::string &payload)", 1
     )[0]
-    assert "CANopen SDO writer for Trane object 0x300A:00 is not yet qualified" in tx
+    assert "application writer is not qualified" in tx
+    assert "return true" not in tx
+    assert "start_qualified_sdo_write_(" not in tx
     assert "send_frame_(" not in tx
 
 

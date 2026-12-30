@@ -13,17 +13,18 @@ import time
 import urllib.request
 
 NAME = "trane-collector"
-IMAGE = "local/trane-collector:1"
+IMAGE = "local/trane-collector:3"
 APP = Path("/root/tranelogs")
 DATA = Path("/data/trane")
 SCRIPT = "trane_log_collector.py"
-REV = "f51cef8ffb4c5fb74a5a0bc7f77986bb26707032"
-SHA = "da49eeadfc2dede9facaf50096fd7e67af9d19a6c15cdf6647ecb5aef2189fbb"
+REV = "1b7377fc695fa6320b5b9fe7d616cf63c625b04c"
+SHA = "e7b7503c78ea823ea8316d7fdbfe79b24e619eb08850201948d5995278e3b415"
 URL = f"https://raw.githubusercontent.com/uncharted9898/esphome-trane/{REV}/tools/{SCRIPT}"
 DOCKERFILE = """FROM python:3.13-slim
-RUN pip install --no-cache-dir aioesphomeapi && python -c "from aioesphomeapi.log_runner import async_run"
+RUN pip install --no-cache-dir aioesphomeapi==46.34.0 && python -c "from aioesphomeapi.log_runner import async_run"
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=2 CMD python -c "import os,time,sys; sys.exit(not 0 <= time.time()-os.stat('/data/trane/trane.live').st_mtime < 75)"
 """
 
 
@@ -49,8 +50,17 @@ def prepare_script():
     content = content.rstrip(b"\n") + b"\n"
     if hashlib.sha256(content).hexdigest() != SHA:
         raise RuntimeError("Collector checksum mismatch. Check the pinned revision.")
-    with target.open("xb") as stream:
+    import tempfile
+    with tempfile.NamedTemporaryFile(dir=APP, delete=False) as stream:
         stream.write(content)
+        stream.flush()
+        os.fsync(stream.fileno())
+    try:
+        if target.exists() and target.stat().st_size:
+            raise RuntimeError("Collector changed during installation")
+        os.replace(stream.name, target)
+    finally:
+        Path(stream.name).unlink(missing_ok=True)
 
 
 def inspect_existing(address):
