@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from contextlib import ExitStack
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
 import gzip
 import hashlib
@@ -209,10 +211,7 @@ class HourlyArchiveWriter:
             **record,
         }
         assert self._file is not None
-        self._file.write(
-            json.dumps(envelope, separators=(",", ":"), ensure_ascii=False)
-        )
-        self._file.write("\n")
+        self._file.write(json.dumps(envelope, separators=(",", ":"), ensure_ascii=False) + "\n")
 
     def archive_completed_days(self, current_day: date) -> list[Path]:
         """Archive hourly chunks older than current_day.
@@ -308,6 +307,20 @@ def install_stop_handlers(stop_event: asyncio.Event) -> list[str]:
 
 
 async def collect(args: argparse.Namespace) -> int:
+    output_base = args.output or default_output_base()
+    output_base.parent.mkdir(parents=True, exist_ok=True)
+    with ExitStack() as resources:
+        if sys.platform.startswith("linux"):
+            import fcntl
+            lock = resources.enter_context(output_base.with_suffix(".lock").open("a"))
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        writer = HourlyArchiveWriter(output_base, args.address)
+        resources.callback(writer.close)
+        writer.archive_worker = resources.enter_context(ThreadPoolExecutor(max_workers=1))
+        return await run_subscription(args, writer, output_base)
+
+
+async def run_subscription(args, writer, output_base):
     try:
         from aioesphomeapi import APIClient, LogLevel
         from aioesphomeapi.log_runner import async_run
@@ -318,17 +331,8 @@ async def collect(args: argparse.Namespace) -> int:
         )
         return 2
 
-    output_base = args.output or default_output_base()
-    from concurrent.futures import ThreadPoolExecutor
-    output_base.parent.mkdir(parents=True, exist_ok=True)
-    if sys.platform.startswith("linux"):
-        import fcntl
-        lock = output_base.with_suffix(".lock").open("a")
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    writer = HourlyArchiveWriter(output_base, args.address)
-    worker = ThreadPoolExecutor(max_workers=1)
-    writer.archive_worker = worker
     health = output_base.with_suffix(".live")
+    health.unlink(missing_ok=True)
     last_progress = time.monotonic()
     last_tick = None
     last_touch = last_progress - 10
@@ -406,12 +410,8 @@ async def collect(args: argparse.Namespace) -> int:
                 if shutil.disk_usage(writer.directory).free < 2**30:
                     print("Less than 1 GiB capture space remains", file=sys.stderr)
     finally:
-        try:
-            await asyncio.wait_for(stop_logs(), timeout=10)
-            writer.write({"type": "collector", "event": "stop"})
-        finally:
-            writer.close()
-            worker.shutdown()
+        await asyncio.wait_for(stop_logs(), timeout=10)
+        writer.write({"type": "collector", "event": "stop"})
         print("Capture stopped cleanly.")
 
     return 0
