@@ -397,3 +397,7 @@ Expected result: HVAC and UX360/SC360 continue normally in every case.
 Do not apply Trane 24 VAC directly to the Waveshare DC input.
 
 Use an appropriately rated 24 VAC -> DC converter and feed the board within its documented DC input range. Keep the bridge electrically parallel to, never inline with, the Trane Link bus.
+
+## Acceptance after a bridge upgrade
+
+Follow the [operations checklist](OPERATIONS.md). Record baseline and post-upgrade boot, heartbeat, stage and transport diagnostics together with new collector ticks. Verify that code 3 recovery ends when the request clears and that a low flag in idle does not extend a fan-stop event. The physical December 19 shutdown is documented in the [replay notes](evidence/2026-12-23/replay.md).

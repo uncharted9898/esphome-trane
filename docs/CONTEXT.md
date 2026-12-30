@@ -1,6 +1,6 @@
 # Development context
 
-This file is the current engineering handoff for `dev`.
+Current handoff for `dev`. Start with [operations and control boundaries](OPERATIONS.md) and [December validation](evidence/2026-12-23/replay.md). Earlier checkpoints below retain their original time windows.
 
 For navigation and document authority, start at [README.md](README.md). For semantic mappings use [TELEMETRY.md](TELEMETRY.md); for CANopen transport use [CANOPEN-LINK-TRANSPORT.md](CANOPEN-LINK-TRANSPORT.md).
 
@@ -119,7 +119,7 @@ Current rules:
 - mode, profile and arbitrary JSON writers remain blocked;
 - passive receive/capture remains available regardless of write arming.
 
-Qualified evidence now includes seven independent stock UX360 `SpOverride.Put` writes across October 3, 5, 10 and 11, plus the October 6 Technician `IndoorSettings.Put` fan sequence. Both families use the captured block-SDO request/response path and require application `{"Ack":"200"}` after transport completion.
+The first seven of 18 historical examples were independent stock UX360 `SpOverride.Put` writes across October 3, 5, 10 and 11, plus the October 6 Technician `IndoorSettings.Put` fan sequence. Both families use the captured block-SDO request/response path and require application `{"Ack":"200"}` after transport completion.
 
 Still required before widening writes:
 
@@ -143,12 +143,12 @@ Maintained details live in [TELEMETRY.md](TELEMETRY.md). High-value qualified/ca
 
 ### Blower
 
-- airflow request candidate: `0x200.u16@2`;
-- airflow feedback candidate: `0x318.u16@4`;
+- blower speed request candidate: `0x200.u16@2`;
+- blower motor speed feedback: `0x318.u16@4`;
 - airflow target/command candidate: `0x281.u16@0`;
 - compressor demand: `0x281.byte6` (binary mirror of structured `OdStatus.CompDemandPercent`);
 - unresolved operating-state candidate: `0x281.byte7`;
-- speed candidate: `0x318.u16@6`;
+- unresolved trailing word: `0x318.u16@6`;
 - power: `0x320.float[0]`.
 
 ### Compressor/outdoor
@@ -198,7 +198,7 @@ docs/evidence/YYYY-MM-DD/
 
 The evidence archive preserves old hypotheses, including mappings later disproved. Current truth belongs in `TELEMETRY.md`, source, and tests.
 
-## Latest capture checkpoint
+## Historical capture checkpoints
 
 The 2026-10-07 archive is mechanically idle and closes the 10/06 stator carry-out. The 2026-10-08 archive adds eight cooling runs and 13 stator cycles; October 9 adds twelve Stage 1 cooling runs and four fully observed stator cycles, taking the corpus to **156 completed isolated stator-heat cycles**. All 1,304 October 9 structured JSON messages reassemble exactly from the raw CAN stream, and `0x460.f0` further tracks the electronics-thermal family (exact sensor still unresolved). Its sixth exact-length/no-NUL JSON example is received correctly by the installed bridge. It also strengthens `0x2D0.u16@4` as an airflow limit/configuration field rather than actual airflow, and strengthens `0x53E.byte5` as an active/available node-count candidate while proving `0x53D.byte0=1` is not required for a healthy five-node operational network.
 
@@ -250,9 +250,9 @@ Highest-value remaining work:
 2. validate the separately guarded Technician-qualified indoor-fan writer on-device through the control profile; it is implemented, exposed as typed services, and remains default-off behind both global TX and its dedicated qualification gate;
 3. confirm the `0x383.float[0..1]` gauge-vs-absolute display conversion against synchronized Technician suction/liquid PSI and confirm `0x381.float[1]` against discharge temperature;
 4. independently qualify `0x430.float[1]`, `0x450.float[0..1]`, and `0x460.float[0]`;
-5. capture defrost/reversing-valve behavior;
+5. independently correlate the 30 complete defrost-like signatures with valve telemetry;
 6. qualify live A2L concentration/status/alarm telemetry; the mitigation board itself is now identified as CNT09525;
-7. correlate live electric-heat stage states; `EquipSummary` now confirms a 10 kW single-phase 2-stage heater accessory;
+7. separate the 0x200 byte 4 demand candidate from measured relay activity; `EquipSummary` now confirms a 10 kW single-phase 2-stage heater accessory;
 8. continue hydrating any remaining profile fields not present in `EquipSummary`; October 15 already validated long structured JSON logging on-device after the buffer increase.
 
 ## November 16–28 evidence continuation

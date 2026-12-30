@@ -483,3 +483,7 @@ November 3 and 5 contribute the nineteenth/twentieth 42-byte exact-length, no-te
 
 
 November 8–11 independently replay **1,032/1,032** structured messages from the raw CANopen stream with zero aborts or incomplete transactions. November 9 has two, and November 10–11 one each, additional 42-byte exact-length/no-NUL `DebugUI.HiHeapRemaining` transfers, taking the historical corpus to **24** and extending fixture coverage. The November 10 received `SystemOpStatus.C="HP1+ID2"` status is not a stock `Put` and does not qualify system-mode, defrost or resistance-heat transmission.
+
+## Current receive behavior
+
+The receiver recognizes a new eight-byte 0x300A:00 initiation with a size of 1–4096 while a segmented download is incomplete. An active block keeps sequence priority, including 0x21 and 0xC2. After more than 5 seconds without channel activity the next frame discards the stale partial state. Observed NMT resets and node boot reports clear incomplete transfers. Only 0x649 WifiList and Schedule with a 2048-byte first fragment qualify for bounded joining. The offline analyzer also accepts the additional historical SDO pairs for analysis. Capturing a complete body at the final data segment does not establish successful server acceptance. See [control boundaries](OPERATIONS.md) and the [watchdog evidence](evidence/2026-11-15/four-day-heating-node3-reset-defrost.md).

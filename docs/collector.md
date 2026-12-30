@@ -18,7 +18,7 @@ Run as root. Replace the documentation address with the bridge IP. The installer
 
 From a checkout use `sudo python3 tools/install_trane_collector.py 192.0.2.10`. For an encrypted API, export ESPHOME_NOISE_PSK in the root shell before first creation and unset it afterward. Docker administrators can inspect container environment variables. Reruns preserve existing container credentials.
 
-The installer keeps an existing nonempty /root/tranelogs/trane_log_collector.py. Otherwise it verifies a sibling collector or downloads and verifies the pinned repository version. It reuses local/trane-collector:1 when present. A new build uses python:3.13-slim and installs aioesphomeapi once. Fresh builds resolve current dependencies. Docker runs the following command from /app with host networking, an init process, and restart policy unless-stopped.
+The installer keeps an existing nonempty /root/tranelogs/trane_log_collector.py. Otherwise it verifies a sibling collector or downloads and verifies the pinned repository version. It reuses local/trane-collector:3 when present. A new build uses python:3.13-slim and installs aioesphomeapi once. New images pin aioesphomeapi 46.34.0. Transitive packages and the Python base image can still change. Docker runs the following command from /app with host networking, an init process, and restart policy unless-stopped.
 
 ```bash
 python trane_log_collector.py 192.0.2.10 -o /data/trane/trane.jsonl
@@ -28,7 +28,7 @@ The application directory mounts read-only at /app. /data/trane mounts read-writ
 
 ## Verification and recovery
 
-A December 29 recovery showed that a running process and a Recording banner could coexist with a 165-byte startup file. The container could not resolve the .local name. The numeric bridge address worked on TCP 6053 and yielded 41,985 bytes in five seconds. The installer checks for three distinct newly written CAN ticks from the requested source within about one minute. This is a startup check. Docker restarts exited collectors but cannot detect a running process with stalled capture.
+A December 29 recovery showed that a running process and a Recording banner could coexist with a 165-byte startup file. The container could not resolve the .local name. The numeric bridge address worked on TCP 6053 and yielded 41,985 bytes in five seconds. The installer checks for three distinct newly written CAN ticks from the requested source within about one minute. This is a startup check. Version 3 also tracks distinct valid CAN ticks and exits after 120 seconds without progress so Docker can restart it.
 
 ```bash
 systemctl is-enabled docker
@@ -48,3 +48,20 @@ docker rename trane-collector "trane-collector-backup-$(date +%s)"
 ```
 
 To roll back, stop and rename the replacement, rename the saved container back to trane-collector and start it. The bind-mounted capture directory stays in place throughout.
+
+## Upgrade, status and export
+
+From the repository root on the Docker host, substitute the actual numeric IP. A normal invocation preserves the installed script. Use the explicit upgrade for the known v2 installer script only. Custom script checksums stop the migration. Supply the existing encryption environment if applicable.
+
+```bash
+sudo python3 tools/install_trane_collector.py --upgrade 192.0.2.10
+sudo python3 tools/trane_storage.py status
+sudo docker inspect -f '{{.State.Health.Status}}' trane-collector
+sudo python3 tools/trane_storage.py export 2026-12-15 /root/trane-since-dec15.tar.gz
+```
+
+Upgrade prebuilds the image, retains the old container and script, then verifies new ticks. On failed verification it restores the previous script and container. For later manual rollback stop and rename the new container, restore the saved script to /root/tranelogs/trane_log_collector.py **before** starting the saved container, then rename it back and verify. Both containers use the same script mount. Never start both.
+
+Progress touches trane.live at most once per five seconds. Status returns nonzero at 75 seconds or below 1 GiB free. The Linux writer lock covers the output base. Docker unhealthy alone does not restart a container. The collector watchdog handles an idle subscription while the event loop runs. A blocked filesystem or frozen process still needs host supervision. Startup archive recovery can delay live collection.
+
+Midnight compression runs off the API event loop. Source cleanup requires matching contents and a readable gzip trailer. Conflicts leave the originals for manual comparison. An interrupted temporary archive can be rebuilt from retained chunks. No historical daily bundle is pruned. Export includes archived days intact plus unarchived hourly JSONL through the last complete line, inclusive by filename date. Use a fresh destination outside the capture directory. Retry if rotation races export. Keep exports private.

@@ -1,0 +1,371 @@
+profile,source,domain,name,device_id,id,unit_of_measurement,device_class,state_class,accuracy_decimals,entity_category,disabled_by_default,update_interval
+normal,waveshare-trane-homeassistant.yaml,binary_sensor,SC360 Seen,dev_discovery,,,,,,diagnostic,,
+normal,waveshare-trane-homeassistant.yaml,binary_sensor,SC360 Recently Active,dev_discovery,,,,,,diagnostic,,
+normal,waveshare-trane-homeassistant.yaml,binary_sensor,Trane Command Awaiting ACK,dev_discovery,,,,,,diagnostic,true,
+normal,waveshare-trane-homeassistant.yaml,sensor,Indoor Stage 1 Demand Time,dev_air_handler,,s,,total_increasing,0,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Indoor Stage 2 Demand Time,dev_air_handler,,s,,total_increasing,0,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Stator Enable Cycles With Level,dev_heat_pump,,,,total_increasing,0,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,0x200 Byte 4 Raw,dev_discovery,,,,,0,diagnostic,true,3s
+normal,waveshare-trane-homeassistant.yaml,sensor,0x201 Byte 0 Raw,dev_discovery,,,,,0,diagnostic,true,3s
+normal,waveshare-trane-homeassistant.yaml,sensor,Supply Minus Return,dev_air_handler,,°F,,measurement,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Compressor Starts,dev_heat_pump,,,,total_increasing,0,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Stator Enable Starts,dev_heat_pump,,,,total_increasing,0,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Defrost Candidates Completed,dev_heat_pump,,,,total_increasing,0,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Interrupted Defrost Candidates,dev_heat_pump,,,,total_increasing,0,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Defrost Tracking Gaps,dev_heat_pump,,,,total_increasing,0,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Compressor Feedback Gaps,dev_heat_pump,,,,total_increasing,0,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Compressor Runtime,dev_heat_pump,,s,,total_increasing,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Heating Request Compressor Runtime,dev_heat_pump,,s,,total_increasing,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Cooling Request Compressor Runtime,dev_heat_pump,,s,,total_increasing,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Outdoor Fan Runtime,dev_heat_pump,,s,,total_increasing,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Stator Enable Runtime,dev_heat_pump,,s,,total_increasing,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Defrost Candidate Runtime,dev_heat_pump,,s,,total_increasing,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Indoor Blower Runtime,dev_air_handler,,s,,total_increasing,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Current Compressor Cycle,dev_heat_pump,,s,duration,measurement,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Last Complete Compressor Cycle,dev_heat_pump,,s,duration,measurement,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Time Since Complete Cycle,dev_heat_pump,,s,duration,measurement,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Last Defrost Fan Stop,dev_heat_pump,,s,duration,measurement,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Peak Compressor Speed,dev_heat_pump,,RPS,,measurement,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Mean Running Compressor Speed,dev_heat_pump,,RPS,,measurement,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Outdoor Input Observed Energy,dev_heat_pump,,kWh,energy,total_increasing,4,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Outdoor Input Power Coverage,dev_heat_pump,,s,,total_increasing,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Blower Observed Energy,dev_air_handler,,kWh,energy,total_increasing,4,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Blower Power Coverage,dev_air_handler,,s,,total_increasing,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,AC1 Recent Demand With Blower,dev_sc360,,s,,total_increasing,1,diagnostic,true,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,AC2 Recent Demand With Blower,dev_sc360,,s,,total_increasing,1,diagnostic,true,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,HP1 Recent Demand With Blower,dev_sc360,,s,,total_increasing,1,diagnostic,true,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,HP2 Recent Demand With Blower,dev_sc360,,s,,total_increasing,1,diagnostic,true,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,ID1 Recent Demand With Blower,dev_sc360,,s,,total_increasing,1,diagnostic,true,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,ID2 Recent Demand With Blower,dev_sc360,,s,,total_increasing,1,diagnostic,true,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,HP1 ID1 Recent Demand With Blower,dev_sc360,,s,,total_increasing,1,diagnostic,true,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,HP1 ID2 Recent Demand With Blower,dev_sc360,,s,,total_increasing,1,diagnostic,true,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,HP2 ID1 Recent Demand With Blower,dev_sc360,,s,,total_increasing,1,diagnostic,true,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,HP2 ID2 Recent Demand With Blower,dev_sc360,,s,,total_increasing,1,diagnostic,true,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,CANopen Boot Reports,dev_discovery,,,,total_increasing,0,diagnostic,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,NMT Reset Requests,dev_discovery,,,,total_increasing,0,diagnostic,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,WWDTReset Reports,dev_discovery,,,,total_increasing,0,diagnostic,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,DebugUI 516096 Drops,dev_discovery,,,,total_increasing,0,diagnostic,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Last Boot Node,dev_discovery,,,,measurement,0,diagnostic,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,DebugUI Report Interval,dev_discovery,,s,duration,measurement,1,diagnostic,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,DebugUI HiHeapRemaining Raw,dev_discovery,trane_heap_remaining,,,,0,diagnostic,,never
+normal,waveshare-trane-homeassistant.yaml,sensor,DebugUI Heap Change Raw,dev_discovery,trane_heap_change,,,,0,diagnostic,,never
+normal,waveshare-trane-homeassistant.yaml,sensor,0x281 Byte 4 Raw,dev_discovery,trane_phase_flag,,,,0,diagnostic,,2s
+normal,waveshare-trane-homeassistant.yaml,sensor,ESP Bridge Uptime,dev_discovery,,,,,,diagnostic,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,ESP Bridge Free Heap,dev_discovery,,,,,,diagnostic,,
+normal,waveshare-trane-homeassistant.yaml,sensor,ESP Bridge Max Free Heap Block,dev_discovery,,,,,,diagnostic,,
+normal,waveshare-trane-homeassistant.yaml,sensor,CAN Frames Seen,dev_discovery,,,,,0,diagnostic,true,10s
+normal,waveshare-trane-homeassistant.yaml,sensor,Known Trane Frames Seen,dev_discovery,,,,,0,diagnostic,true,10s
+normal,waveshare-trane-homeassistant.yaml,sensor,SC360 RX Frames,dev_discovery,,,,,0,diagnostic,true,10s
+normal,waveshare-trane-homeassistant.yaml,sensor,Trane TX Messages,dev_discovery,,,,,0,diagnostic,true,10s
+normal,waveshare-trane-homeassistant.yaml,sensor,Trane TX Blocked,dev_discovery,,,,,0,diagnostic,true,10s
+normal,waveshare-trane-homeassistant.yaml,sensor,Segmented JSON Messages,dev_discovery,,,,,0,diagnostic,true,10s
+normal,waveshare-trane-homeassistant.yaml,sensor,RX Transport Errors,dev_discovery,,,,,0,diagnostic,,10s
+normal,waveshare-trane-homeassistant.yaml,sensor,Captured CAN Frames,dev_discovery,,,,,0,diagnostic,true,10s
+normal,waveshare-trane-homeassistant.yaml,sensor,Capture Ring Overwrites,dev_discovery,,,,,0,diagnostic,true,10s
+normal,waveshare-trane-homeassistant.yaml,sensor,Indoor Heat Demand Candidate,dev_air_handler,,,,,,,,2s
+normal,waveshare-trane-homeassistant.yaml,sensor,Observed Operation,dev_sc360,,,,,,,,2s
+normal,waveshare-trane-homeassistant.yaml,sensor,Last Reported Equipment Stage,dev_discovery,trane_stage_summary,,,,,diagnostic,,never
+normal,waveshare-trane-homeassistant.yaml,sensor,Defrost Phase Candidate,dev_discovery,trane_defrost_phase,,,,,diagnostic,,2s
+normal,waveshare-trane-homeassistant.yaml,sensor,Stator Heat Motion,dev_discovery,trane_stator_motion,,,,,diagnostic,,2s
+normal,waveshare-trane-homeassistant.yaml,sensor,ESP Bridge Reset Reason,dev_discovery,,,,,,diagnostic,,
+normal,waveshare-trane-homeassistant.yaml,sensor,Trane Bridge Mode,dev_discovery,,,,,,diagnostic,,60s
+normal,waveshare-trane-homeassistant.yaml,sensor,Structured Data Status,dev_discovery,,,,,,diagnostic,,10s
+normal,waveshare-trane-homeassistant.yaml,sensor,Profile Coverage,dev_discovery,,,,,,diagnostic,,30s
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Room Temperature,dev_thermostat,trane_room_temp,°F,temperature,measurement,1,,,2s
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Heat Setpoint,dev_thermostat,trane_heat_setpoint,°F,temperature,measurement,1,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Cool Setpoint,dev_thermostat,trane_cool_setpoint,°F,temperature,measurement,1,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Indoor Humidity,dev_thermostat,trane_indoor_humidity,%,humidity,measurement,0,,,2s
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Zone 1 Airflow,dev_thermostat,trane_zone1_airflow,%,,measurement,0,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Zone 1 Demand,dev_thermostat,trane_zone1_demand,%,,measurement,0,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,System Indoor Humidity Mirror,dev_sc360,trane_sc360_outdoor_temp,%,humidity,measurement,0,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Outdoor Widget Temperature,dev_sc360,trane_od_widget_temp,°F,temperature,measurement,2,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Indoor Blower Speed Request Percent,dev_air_handler,trane_blower_speed,%,,measurement,0,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,0x283 Indoor Temperature 1 Candidate,dev_air_handler,trane_283_float1,°F,temperature,measurement,2,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,0x283 Indoor Temperature 2 Candidate,dev_air_handler,trane_283_float2,°F,temperature,measurement,2,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Return Air Temperature,dev_air_handler,trane_308_float1,°F,temperature,measurement,2,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Supply Air Temperature,dev_air_handler,trane_308_float2,°F,temperature,measurement,2,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Compressor Speed Percent,dev_heat_pump,trane_compressor_speed,%,,measurement,0,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Compressor Demand,dev_heat_pump,trane_compressor_demand,%,,measurement,0,,,2s
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Outdoor Air Temperature,dev_heat_pump,trane_outdoor_air_temp,°F,temperature,measurement,2,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Outdoor Coil Temperature,dev_heat_pump,trane_suction_temp,°F,temperature,measurement,2,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,0x383 Suction Pressure Raw,dev_heat_pump,trane_discharge_temp,psi,pressure,measurement,2,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,0x380 Float 1 Raw,dev_heat_pump,trane_380_float1,,,,3,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,0x386 Float 1 Raw,dev_heat_pump,trane_386_float1,,,measurement,2,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,0x386 Float 2 Raw,dev_heat_pump,trane_386_float2,,,measurement,2,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,0x387 Compressor Speed Reference Limit Candidate,dev_heat_pump,trane_387_float1,RPS,,measurement,2,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Line Voltage,dev_heat_pump,trane_38f_pressure,V,voltage,measurement,1,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,0x410 Drive Inverter IPM Temperature Candidate,dev_heat_pump,trane_410_temp,°F,temperature,measurement,2,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,0x430 Outdoor Fan IPM Temperature Candidate,dev_heat_pump,trane_430_temp,°F,temperature,measurement,2,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,0x450 Float 1 Raw,dev_heat_pump,trane_450_temp,,,measurement,2,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Weather Humidity,dev_thermostat,trane_weather_humidity,%,humidity,measurement,0,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Weather Current Temperature,dev_thermostat,trane_weather_current_temp,°F,temperature,measurement,1,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Weather Feels Like,dev_thermostat,trane_weather_feels_like,°F,temperature,measurement,1,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Weather Forecast High,dev_thermostat,trane_weather_high,°F,temperature,measurement,1,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Weather Forecast Low,dev_thermostat,trane_weather_low,°F,temperature,measurement,1,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Preset Home Heat,dev_thermostat,trane_preset_home_heat,°F,temperature,measurement,1,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Preset Home Cool,dev_thermostat,trane_preset_home_cool,°F,temperature,measurement,1,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Preset Away Heat,dev_thermostat,trane_preset_away_heat,°F,temperature,measurement,1,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Preset Away Cool,dev_thermostat,trane_preset_away_cool,°F,temperature,measurement,1,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Preset Sleep Heat,dev_thermostat,trane_preset_sleep_heat,°F,temperature,measurement,1,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Preset Sleep Cool,dev_thermostat,trane_preset_sleep_cool,°F,temperature,measurement,1,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Unclassified CAN Frames,dev_discovery,trane_unknown_frames,,,,0,diagnostic,,5s
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,System Mode,dev_sc360,trane_system_mode,,,,,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,System Demand Stage,dev_sc360,trane_system_demand_stage,,,,,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,SystemOpStatus D Raw,dev_sc360,trane_system_status_d_raw,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,SystemOpStatus E Raw,dev_sc360,trane_system_status_e_raw,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Zone 1 HC Status,dev_thermostat,trane_zone1_hc_status,,,,,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Zone 1 Hold Text,dev_thermostat,trane_zone1_hold_text,,,,,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Zone 1 State,dev_thermostat,trane_zone1_state,,,,,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Setpoint Source,dev_thermostat,trane_setpoint_source,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Hold Type,dev_thermostat,trane_hold_type,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Indoor Unit State,dev_air_handler,trane_indoor_state,,,,,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,IndoorStatus E Raw,dev_air_handler,trane_indoor_status_e_raw,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,IndoorStatus F Raw,dev_air_handler,trane_indoor_status_f_raw,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Humidity Control,dev_air_handler,trane_hum_control,,,,,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Humidifier Status,dev_air_handler,trane_humidifier_status,,,,,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Dehumidifier Status,dev_air_handler,trane_dehumidifier_status,,,,,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Ventilator Status,dev_air_handler,trane_ventilator_status,,,,,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Outdoor Active Flag,dev_heat_pump,trane_outdoor_active,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Outdoor Unit State,dev_heat_pump,trane_outdoor_state,,,,,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Outdoor Fault Code,dev_heat_pump,trane_outdoor_fault,,,,,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,SC360 Model,dev_sc360,trane_sc360_model,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,SC360 Serial,dev_sc360,trane_sc360_serial,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,SC360 Software,dev_sc360,trane_sc360_software,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Air Handler Model,dev_air_handler,trane_air_handler_model,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Air Handler Serial,dev_air_handler,trane_air_handler_serial,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Air Handler Software,dev_air_handler,trane_air_handler_software,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Heater Accessory,dev_air_handler,trane_air_handler_heater_accessory,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Heat Pump Model,dev_heat_pump,trane_heat_pump_model,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Heat Pump Serial,dev_heat_pump,trane_heat_pump_serial,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Heat Pump Software,dev_heat_pump,trane_heat_pump_software,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Thermostat Model,dev_thermostat,trane_thermostat_model,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Thermostat Serial,dev_thermostat,trane_thermostat_serial,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Thermostat Software,dev_thermostat,trane_thermostat_software,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Mitigation Board Model,dev_mitigation,trane_mitigation_model,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Mitigation Board Serial,dev_mitigation,trane_mitigation_serial,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Mitigation Board Software,dev_mitigation,trane_mitigation_software,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Unit Model,dev_sc360,trane_unit_model,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Unit Serial,dev_sc360,trane_unit_serial,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Unit Firmware,dev_sc360,trane_unit_firmware,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Config Properties Version,dev_sc360,trane_config_version,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Alarm Details Version,dev_sc360,trane_alarm_db_version,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Active Alarm 1,dev_sc360,trane_alarm_id_1,,,,,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Active Alarm 1 Origin,dev_sc360,trane_alarm_origin_1,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Active Alarm 1 Level,dev_sc360,trane_alarm_level_1,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Active Alarm 2,dev_sc360,trane_alarm_id_2,,,,,,,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Active Alarm 2 Origin,dev_sc360,trane_alarm_origin_2,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Zone 1 Name,dev_thermostat,trane_zone_name_1,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Zone 2 Name,dev_thermostat,trane_zone_name_2,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Zone 3 Name,dev_thermostat,trane_zone_name_3,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Zone 4 Name,dev_thermostat,trane_zone_name_4,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Zone 5 Name,dev_thermostat,trane_zone_name_5,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Zone 6 Name,dev_thermostat,trane_zone_name_6,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Schedule Enabled,dev_thermostat,trane_schedule_enabled,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Weather Data Status,dev_thermostat,trane_weather_status,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Weather ZIP,dev_thermostat,trane_weather_zip,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Weather City,dev_thermostat,trane_weather_city,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Weather Condition Code,dev_thermostat,trane_weather_condition,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Last JSON 0x649,dev_discovery,trane_last_json_649,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Last JSON 0x641,dev_discovery,trane_last_json_641,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Last 0x490 Raw,dev_discovery,trane_490_raw,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Last Unknown CAN ID,dev_discovery,trane_last_unknown_id,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-v2.yaml,sensor,Last Unknown CAN Frame,dev_discovery,trane_last_unknown_frame,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,System Demand Percent Candidate,dev_sc360,trane_system_status_d_numeric,%,,measurement,0,diagnostic,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Heat Setpoint Zone 2,dev_thermostat,trane_heat_setpoint_z2,°F,temperature,measurement,1,,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Cool Setpoint Zone 2,dev_thermostat,trane_cool_setpoint_z2,°F,temperature,measurement,1,,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Heat Setpoint Zone 3,dev_thermostat,trane_heat_setpoint_z3,°F,temperature,measurement,1,,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Cool Setpoint Zone 3,dev_thermostat,trane_cool_setpoint_z3,°F,temperature,measurement,1,,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Heat Setpoint Zone 4,dev_thermostat,trane_heat_setpoint_z4,°F,temperature,measurement,1,,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Cool Setpoint Zone 4,dev_thermostat,trane_cool_setpoint_z4,°F,temperature,measurement,1,,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Heat Setpoint Zone 5,dev_thermostat,trane_heat_setpoint_z5,°F,temperature,measurement,1,,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Cool Setpoint Zone 5,dev_thermostat,trane_cool_setpoint_z5,°F,temperature,measurement,1,,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Heat Setpoint Zone 6,dev_thermostat,trane_heat_setpoint_z6,°F,temperature,measurement,1,,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Cool Setpoint Zone 6,dev_thermostat,trane_cool_setpoint_z6,°F,temperature,measurement,1,,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Outdoor Temperature User Offset,dev_sc360,trane_od_temp_user_offset,°F,temperature,measurement,1,diagnostic,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Unique Standard CAN IDs Seen,dev_discovery,trane_unique_standard_can_ids,,,,0,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Structured Profile Snapshots Retained,dev_discovery,trane_json_snapshot_count,,,,0,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x200 Indoor EEV Position Candidate,dev_air_handler,trane_200_u16_0,steps,,measurement,0,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x200 Blower Speed Request Candidate,dev_air_handler,trane_200_u16_1,rpm,,measurement,0,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Compressor Speed Request,dev_heat_pump,trane_280_float1,RPS,,measurement,2,,,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x280 Float 2 Candidate,dev_air_handler,trane_280_float2,,,measurement,3,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x281 Airflow Target Candidate,dev_air_handler,trane_281_u16_0,cfm,,measurement,0,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x281 U16 1 Candidate,dev_air_handler,trane_281_u16_1,,,measurement,0,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x281 U16 2 Raw,dev_air_handler,trane_281_u16_2,,,measurement,0,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x281 Bytes 6-7 Composite Raw,dev_air_handler,trane_281_u16_3,,,measurement,0,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x281 Compressor Demand Mirror,dev_heat_pump,trane_281_byte6,%,,measurement,0,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x281 Byte 7 State Candidate,dev_air_handler,trane_281_byte7,,,measurement,0,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Indoor Gas Temperature,dev_air_handler,trane_300_float1,°F,temperature,measurement,2,,,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Indoor Evaporator Temperature,dev_air_handler,trane_300_float2,°F,temperature,measurement,2,,,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Indoor Superheat,dev_air_handler,trane_300_superheat,°F,,measurement,2,,,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Total Static Pressure,dev_air_handler,trane_310_float1,inWC,,measurement,4,,,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x318 Float 1 Candidate,dev_air_handler,trane_318_float1,,,measurement,4,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Blower Power,dev_air_handler,trane_320_float1,W,power,measurement,2,,,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Compressor Discharge Temperature Candidate,dev_heat_pump,trane_381_float2,°F,temperature,measurement,1,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Suction Line Temperature,dev_heat_pump,trane_382_float1,°F,temperature,measurement,2,,,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Liquid Line Temperature,dev_heat_pump,trane_382_float2,°F,temperature,measurement,2,,,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x383 Liquid Pressure Raw,dev_heat_pump,trane_383_float2,psi,pressure,measurement,1,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Actual Compressor Speed,dev_heat_pump,trane_384_float1,RPS,,measurement,2,,,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Drive DC Voltage,dev_heat_pump,trane_384_u16_2,V,voltage,measurement,0,,,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Outdoor Fan Speed,dev_heat_pump,trane_384_u16_3,rpm,,measurement,0,,,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Compressor Power,dev_heat_pump,trane_385_float1,W,power,measurement,1,,,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x385 Compressor Speed Ceiling Candidate,dev_heat_pump,trane_385_float2,RPS,,measurement,1,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x387 Fan Phase Current Candidate,dev_heat_pump,trane_387_float2,A,current,measurement,2,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x388 Compressor Phase Current 1 Candidate,dev_heat_pump,trane_388_float1,A,current,measurement,2,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x388 Compressor Phase Current 2 Candidate,dev_heat_pump,trane_388_float2,A,current,measurement,2,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x389 Compressor Phase Current 3 Candidate,dev_heat_pump,trane_389_float1,A,current,measurement,2,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Input Current,dev_heat_pump,trane_389_float2,A,current,measurement,2,,,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Input Power,dev_heat_pump,trane_38c_float2,W,power,measurement,1,,,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x38F Float 2 Candidate,dev_heat_pump,trane_38f_float2,,,measurement,2,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x3D0 Float 2 Candidate,dev_heat_pump,trane_3d0_float2,,,measurement,2,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x3E0 Float 1 Candidate,dev_heat_pump,trane_3e0_float1,,,measurement,2,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x410 Drive Rectifier PFC Temperature Candidate,dev_heat_pump,trane_410_float2,°F,temperature,measurement,2,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x430 Float 2 Raw,dev_heat_pump,trane_430_float2,,,measurement,2,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x450 Float 2 Raw,dev_heat_pump,trane_450_float2,,,measurement,2,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x460 Temperature Candidate,dev_heat_pump,trane_460_float1,°F,temperature,measurement,2,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x490 Zone 1 Room Temperature,dev_thermostat,trane_490_float1,°F,temperature,measurement,2,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x490 Zone 1 Humidity Byte Raw,dev_thermostat,trane_490_byte4,,,measurement,0,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x491 Zone 2 Temperature Candidate,dev_thermostat,trane_491_float1,°F,,,2,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x491 Zone 2 Byte 4 Candidate,dev_thermostat,trane_491_byte4,,,,0,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x492 Zone 3 Temperature Candidate,dev_thermostat,trane_492_float1,°F,,,2,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x492 Zone 3 Byte 4 Candidate,dev_thermostat,trane_492_byte4,,,,0,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x493 Zone 4 Temperature Candidate,dev_thermostat,trane_493_float1,°F,,,2,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x493 Zone 4 Byte 4 Candidate,dev_thermostat,trane_493_byte4,,,,0,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x494 Zone 5 Temperature Candidate,dev_thermostat,trane_494_float1,°F,,,2,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x494 Zone 5 Byte 4 Candidate,dev_thermostat,trane_494_byte4,,,,0,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x495 Zone 6 Temperature Candidate,dev_thermostat,trane_495_float1,°F,,,2,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x495 Zone 6 Byte 4 Candidate,dev_thermostat,trane_495_byte4,,,,0,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x4B2 Float 1 Raw,dev_thermostat,trane_4b2_float1,,,measurement,2,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x4B2 Float 2 Raw,dev_thermostat,trane_4b2_float2,,,measurement,2,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x281 Compressor Request Mode Candidate,dev_air_handler,trane_281_request_mode_candidate,,,,,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,System State Raw,dev_sc360,trane_system_state,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Active Alarm 2 Level,dev_sc360,trane_alarm_level_2,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Thermostat Display Name,dev_thermostat,trane_thermostat_display_name,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Local Timezone Offset,dev_thermostat,trane_timezone_local_offset,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Standard Timezone Offset,dev_thermostat,trane_timezone_standard_offset,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Weather Country Code,dev_thermostat,trane_weather_country,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Weather Region Code,dev_thermostat,trane_weather_region,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Last 0x5C1 Raw,dev_discovery,trane_last_5c1_raw,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Last 0x5C9 Raw,dev_discovery,trane_last_5c9_raw,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Last Structured JSON Root,dev_discovery,trane_last_json_root,,,,,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Last OEM GetProfile Request,dev_discovery,trane_last_profile_request,,,,,diagnostic,true,2s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,0x4B1 Epoch Seconds,dev_thermostat,trane_4b1_epoch,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Last 0x281 Raw,dev_discovery,trane_281_raw,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Last 0x385 Raw,dev_discovery,trane_385_raw,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,Last 0x38C Raw,dev_discovery,trane_38c_raw,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 A Raw,dev_air_handler,trane_indoor_settings_a,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 B Raw,dev_air_handler,trane_indoor_settings_b,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 C Raw,dev_air_handler,trane_indoor_settings_c,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 D Raw,dev_air_handler,trane_indoor_settings_d,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 E Raw,dev_air_handler,trane_indoor_settings_e,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 F Raw,dev_air_handler,trane_indoor_settings_f,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 G Raw,dev_air_handler,trane_indoor_settings_g,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 H Raw,dev_air_handler,trane_indoor_settings_h,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 I Raw,dev_air_handler,trane_indoor_settings_i,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 J Raw,dev_air_handler,trane_indoor_settings_j,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 K Raw,dev_air_handler,trane_indoor_settings_k,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 L Raw,dev_air_handler,trane_indoor_settings_l,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 M Raw,dev_air_handler,trane_indoor_settings_m,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 N Raw,dev_air_handler,trane_indoor_settings_n,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 O Raw,dev_air_handler,trane_indoor_settings_o,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 P Raw,dev_air_handler,trane_indoor_settings_p,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 Q Raw,dev_air_handler,trane_indoor_settings_q,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 R Raw,dev_air_handler,trane_indoor_settings_r,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 S Raw,dev_air_handler,trane_indoor_settings_s,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 T Raw,dev_air_handler,trane_indoor_settings_t,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,IndoorSettings 1 U Raw,dev_air_handler,trane_indoor_settings_u,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,ZoneSettings 1 ZoneMode Raw,dev_thermostat,trane_zone_settings_1_mode,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,SystemSettings B Raw,dev_thermostat,trane_system_settings_b,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,SystemSettings C Raw,dev_thermostat,trane_system_settings_c,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,SystemSettings D Raw,dev_thermostat,trane_system_settings_d,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,SystemSettings E Raw,dev_thermostat,trane_system_settings_e,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,SystemSettings F Raw,dev_thermostat,trane_system_settings_f,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,SystemSettings G Raw,dev_thermostat,trane_system_settings_g,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,SystemSettings H Raw,dev_thermostat,trane_system_settings_h,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,SystemSettings I Raw,dev_thermostat,trane_system_settings_i,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,SystemSettings J Raw,dev_thermostat,trane_system_settings_j,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,SystemSettings K Raw,dev_thermostat,trane_system_settings_k,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,SystemSettings L Raw,dev_thermostat,trane_system_settings_l,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,SystemSettings M Raw,dev_thermostat,trane_system_settings_m,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,SystemSettings N Raw,dev_thermostat,trane_system_settings_n,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,VersionDetails ConfigPropertiesVersion Raw,dev_sc360,trane_version_raw_configpropertiesversion,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,VersionDetails AlarmDetailsVersion Raw,dev_sc360,trane_version_raw_alarmdetailsversion,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,VersionDetails A Raw,dev_sc360,trane_version_raw_a,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,VersionDetails B Raw,dev_sc360,trane_version_raw_b,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,sensor,VersionDetails D Raw,dev_sc360,trane_version_raw_d,,,,,diagnostic,true,5s
+normal,waveshare-trane-known-telemetry-extra-base.yaml,button,Dump Structured Profile Snapshots,,,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,button,Dump CAN ID Census,,,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,button,Clear CAN ID Census,,,,,,,diagnostic,true,
+normal,waveshare-trane-known-telemetry-extra-base.yaml,button,Dump CAN Capture Snapshot,,,,,,,diagnostic,true,
+normal,waveshare-trane-target-discovery.yaml,sensor,Blower Motor Current,dev_air_handler,trane_318_blower_input_current,A,current,measurement,4,,,2s
+normal,waveshare-trane-target-discovery.yaml,sensor,Blower Motor Speed,dev_air_handler,trane_318_u16_2,rpm,,measurement,0,,,2s
+normal,waveshare-trane-target-discovery.yaml,sensor,0x318 Word 3 Candidate,dev_air_handler,trane_318_u16_3,,,measurement,0,diagnostic,true,2s
+normal,waveshare-trane-target-discovery.yaml,sensor,0x2D0 Word 1 Raw,dev_air_handler,trane_2d0_u16_1_raw,,,measurement,0,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,0x2D0 Airflow Limit Candidate,dev_air_handler,trane_2d0_u16_2_raw,cfm,,measurement,0,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,0x282 Stator Heat Enable,dev_heat_pump,trane_282_byte1_stator_heat,,,measurement,0,diagnostic,true,2s
+normal,waveshare-trane-target-discovery.yaml,sensor,0x390 Stator Heat Power Level,dev_heat_pump,trane_390_stator_heat_power_level,,,measurement,0,diagnostic,true,2s
+normal,waveshare-trane-target-discovery.yaml,sensor,0x3C0 Word 0 Raw,dev_discovery,trane_3c0_u16_0_raw,,,measurement,0,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,0x3C0 Word 1 Raw,dev_discovery,trane_3c0_u16_1_raw,,,measurement,0,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,0x420 Word 2 Raw,dev_discovery,trane_420_u16_2_raw,,,measurement,0,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,0x3D0 Compressor Target Minimum Speed Candidate,dev_heat_pump,trane_3d0_target_min_speed_candidate,RPS,,measurement,2,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,0x3E0 Compressor Target Minimum Speed Mirror Candidate,dev_heat_pump,trane_3e0_target_min_speed_candidate,RPS,,measurement,2,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,0x3E0 Status Byte Candidate,dev_heat_pump,trane_3e0_status_candidate,,,measurement,0,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,Last Structured JSON Age,dev_discovery,trane_last_structured_json_age,s,,measurement,1,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,SystemOpStatus Snapshot Age,dev_discovery,trane_systemopstatus_snapshot_age,s,,measurement,1,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,IndoorStatus Snapshot Age,dev_discovery,trane_indoorstatus_snapshot_age,s,,measurement,1,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,SpOverride Snapshot Age,dev_discovery,trane_spoverride_snapshot_age,s,,measurement,1,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,0x53E Active Link Nodes Candidate,dev_discovery,trane_53e_active_nodes_candidate,,,measurement,0,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,0x201 External Switch 1 Candidate,dev_air_handler,trane_201_ext_switch_1_candidate,,,,0,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,0x201 External Switch 2 Candidate,dev_air_handler,trane_201_ext_switch_2_candidate,,,,0,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,Debug IDBLE State,dev_discovery,trane_debug_idble,,,,,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,Debug ODBLE State,dev_discovery,trane_debug_odble,,,,,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,CANopen Node 1 State,dev_discovery,trane_canopen_node_1_state,,,,,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,CANopen Node 2 State,dev_discovery,trane_canopen_node_2_state,,,,,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,CANopen Node 3 State,dev_discovery,trane_canopen_node_3_state,,,,,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,CANopen Node 4 State,dev_discovery,trane_canopen_node_4_state,,,,,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,CANopen Node 5 State,dev_discovery,trane_canopen_node_5_state,,,,,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,Last CANopen NMT 0x000 Raw,dev_discovery,trane_canopen_nmt_raw,,,,,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,Last CANopen EMCY Node 1 0x081 Raw,dev_discovery,trane_canopen_emcy_1_raw,,,,,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,Last CANopen EMCY Node 3 0x083 Raw,dev_discovery,trane_canopen_emcy_3_raw,,,,,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,Last CANopen LSS Server 0x7E4 Raw,dev_discovery,trane_canopen_lss_server_raw,,,,,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,Last CANopen LSS Manager 0x7E5 Raw,dev_discovery,trane_canopen_lss_manager_raw,,,,,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,Last 0x53D Network Status Raw,dev_discovery,trane_53d_raw,,,,,diagnostic,true,5s
+normal,waveshare-trane-target-discovery.yaml,sensor,Last 0x53E Network Status Raw,dev_discovery,trane_53e_raw,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x201 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x202 Cold Boot Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x204 Cold Boot Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x205 Cold Boot Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x206 Cold Boot Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x207 Cold Boot Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x209 Cold Boot Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x20A Cold Boot Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x20B Cold Boot Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x20C Cold Boot Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x20E Cold Boot Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x20F Cold Boot Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x210 Cold Boot Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x240 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x250 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x251 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x252 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x260 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x261 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x262 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x282 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x2D0 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x328 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x330 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x3C0 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x420 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x430 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x450 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x4C0 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x4C1 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x4C2 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x4C3 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x4C4 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x4C5 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x496 Cold Boot Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x540 Cold Boot Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last 0x560 Cold Boot Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last CANopen SDO Response 0x5A1 Raw,dev_discovery,,,,,,diagnostic,true,5s
+debug only,waveshare-trane-target-raw.yaml,sensor,Last CANopen SDO Request 0x621 Raw,dev_discovery,,,,,,diagnostic,true,5s

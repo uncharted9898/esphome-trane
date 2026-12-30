@@ -68,3 +68,5 @@ Use these labels in future notes:
 - **Running-confirmed** — device itself reports the version after reboot via UI, Technician diagnostics, or Link telemetry.
 
 For `9.4.0.20260518` on 2026-09-15, current evidence is **Offered + Downloaded**. Promote it to **Installed** / **Running-confirmed** only after the post-update device state confirms it.
+
+For ESPHome bridge builds, OTA recovery and rollback see [operations](OPERATIONS.md). Bridge builds do not change the OEM firmware versions in this record.

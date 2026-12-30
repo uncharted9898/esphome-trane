@@ -311,3 +311,5 @@ A useful pattern is:
 ## 2026-11-29 through 2026-12-23
 
 [Heating, defrost, stator overlap and rollover](2026-12-23/heating.md) includes reconciled November totals and seven December data tables.
+
+[Independent replay and indoor-stage comparison](2026-12-23/replay.md) reuses these days without increasing the historical totals.

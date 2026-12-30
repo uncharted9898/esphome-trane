@@ -1,0 +1,210 @@
+title: Trane Link
+views:
+- title: Upstairs
+  path: upstairs
+  icon: mdi:home-thermometer-outline
+  cards:
+  - type: entities
+    title: Current call
+    entities:
+    - entity: sensor.trane_sc360_controller_observed_operation
+      name: Observed Operation
+    - entity: sensor.trane_sc360_controller_system_mode
+      name: System Mode
+    - entity: sensor.trane_sc360_controller_system_demand_stage
+      name: System Demand Stage
+    - entity: sensor.trane_5tamx_air_handler_indoor_heat_demand_candidate
+      name: Indoor Heat Demand Candidate
+    - entity: sensor.trane_link_diagnostics_stator_heat_motion
+      name: Stator Heat Motion
+  - type: entities
+    title: Comfort
+    entities:
+    - entity: sensor.trane_ux360_thermostat_room_temperature
+      name: Room Temperature
+    - entity: sensor.trane_ux360_thermostat_indoor_humidity
+      name: Indoor Humidity
+    - entity: sensor.trane_ux360_thermostat_heat_setpoint
+      name: Heat Setpoint
+    - entity: sensor.trane_ux360_thermostat_cool_setpoint
+      name: Cool Setpoint
+    - entity: sensor.trane_5twv0x_heat_pump_outdoor_air_temperature
+      name: Outdoor Air Temperature
+  - type: history-graph
+    title: Air temperatures
+    entities:
+    - entity: sensor.trane_5tamx_air_handler_supply_air_temperature
+      name: Supply Air Temperature
+    - entity: sensor.trane_5tamx_air_handler_return_air_temperature
+      name: Return Air Temperature
+    - entity: sensor.trane_ux360_thermostat_room_temperature
+      name: Room Temperature
+    hours_to_show: 12
+  - type: entities
+    title: Equipment health
+    entities:
+    - entity: sensor.trane_sc360_controller_active_alarm_1
+      name: Active Alarm 1
+    - entity: sensor.trane_sc360_controller_active_alarm_2
+      name: Active Alarm 2
+    - entity: sensor.trane_5twv0x_heat_pump_outdoor_fault_code
+      name: Outdoor Fault Code
+    - entity: sensor.trane_link_diagnostics_structured_data_status
+      name: Structured Data Status
+    - entity: binary_sensor.trane_link_diagnostics_sc360_recently_active
+      name: SC360 Recently Active
+    - entity: sensor.trane_link_diagnostics_rx_transport_errors
+      name: RX Transport Errors
+- title: Equipment
+  path: equipment
+  icon: mdi:heat-pump-outline
+  cards:
+  - type: entities
+    title: Air handler
+    entities:
+    - entity: sensor.trane_ux360_thermostat_zone_1_airflow
+      name: Zone 1 Airflow
+    - entity: sensor.trane_5tamx_air_handler_indoor_blower_speed_request_percent
+      name: Indoor Blower Speed Request Percent
+    - entity: sensor.trane_5tamx_air_handler_blower_motor_speed
+      name: Blower Motor Speed
+    - entity: sensor.trane_5tamx_air_handler_total_static_pressure
+      name: Total Static Pressure
+    - entity: sensor.trane_5tamx_air_handler_supply_minus_return
+      name: Supply Minus Return
+    - entity: sensor.trane_5tamx_air_handler_blower_power
+      name: Blower Power
+  - type: entities
+    title: Heat pump
+    entities:
+    - entity: sensor.trane_5twv0x_heat_pump_compressor_demand
+      name: Compressor Demand
+    - entity: sensor.trane_5twv0x_heat_pump_compressor_speed_request
+      name: Compressor Speed Request
+    - entity: sensor.trane_5twv0x_heat_pump_actual_compressor_speed
+      name: Actual Compressor Speed
+    - entity: sensor.trane_5twv0x_heat_pump_outdoor_fan_speed
+      name: Outdoor Fan Speed
+    - entity: sensor.trane_5twv0x_heat_pump_input_power
+      name: Input Power
+    - entity: sensor.trane_5twv0x_heat_pump_line_voltage
+      name: Line Voltage
+  - type: entities
+    title: Refrigerant temperature channels
+    entities:
+    - entity: sensor.trane_5twv0x_heat_pump_outdoor_coil_temperature
+      name: Outdoor Coil Temperature
+    - entity: sensor.trane_5twv0x_heat_pump_suction_line_temperature
+      name: Suction Line Temperature
+    - entity: sensor.trane_5twv0x_heat_pump_liquid_line_temperature
+      name: Liquid Line Temperature
+    - entity: sensor.trane_5tamx_air_handler_indoor_gas_temperature
+      name: Indoor Gas Temperature
+    - entity: sensor.trane_5tamx_air_handler_indoor_evaporator_temperature
+      name: Indoor Evaporator Temperature
+    - entity: sensor.trane_5tamx_air_handler_indoor_superheat
+      name: Indoor Superheat
+  - type: history-graph
+    title: Electrical load
+    entities:
+    - entity: sensor.trane_5twv0x_heat_pump_input_power
+      name: Input Power
+    - entity: sensor.trane_5tamx_air_handler_blower_power
+      name: Blower Power
+    hours_to_show: 6
+  - type: entities
+    title: Observed energy and coverage
+    entities:
+    - entity: sensor.trane_5twv0x_heat_pump_outdoor_input_observed_energy
+      name: Outdoor Input Observed Energy
+    - entity: sensor.trane_5twv0x_heat_pump_outdoor_input_power_coverage
+      name: Outdoor Input Power Coverage
+    - entity: sensor.trane_5tamx_air_handler_blower_observed_energy
+      name: Blower Observed Energy
+    - entity: sensor.trane_5tamx_air_handler_blower_power_coverage
+      name: Blower Power Coverage
+- title: Cycles
+  path: cycles
+  icon: mdi:chart-timeline-variant
+  cards:
+  - type: history-graph
+    title: Demand and defrost
+    entities:
+    - entity: sensor.trane_sc360_controller_system_demand_stage
+      name: System Demand Stage
+    - entity: sensor.trane_5tamx_air_handler_indoor_heat_demand_candidate
+      name: Indoor Heat Demand Candidate
+    - entity: sensor.trane_link_diagnostics_defrost_phase_candidate
+      name: Defrost Phase Candidate
+    - entity: sensor.trane_sc360_controller_observed_operation
+      name: Observed Operation
+    hours_to_show: 24
+  - type: entities
+    title: Compressor cycles
+    entities:
+    - entity: sensor.trane_5twv0x_heat_pump_compressor_starts
+      name: Compressor Starts
+    - entity: sensor.trane_5twv0x_heat_pump_current_compressor_cycle
+      name: Current Compressor Cycle
+    - entity: sensor.trane_5twv0x_heat_pump_last_complete_compressor_cycle
+      name: Last Complete Compressor Cycle
+    - entity: sensor.trane_5twv0x_heat_pump_time_since_complete_cycle
+      name: Time Since Complete Cycle
+    - entity: sensor.trane_5twv0x_heat_pump_mean_running_compressor_speed
+      name: Mean Running Compressor Speed
+    - entity: sensor.trane_5twv0x_heat_pump_peak_compressor_speed
+      name: Peak Compressor Speed
+  - type: entities
+    title: Runtime since bridge boot
+    entities:
+    - entity: sensor.trane_5twv0x_heat_pump_compressor_runtime
+      name: Compressor Runtime
+    - entity: sensor.trane_5twv0x_heat_pump_heating_request_compressor_runtime
+      name: Heating Request Compressor Runtime
+    - entity: sensor.trane_5twv0x_heat_pump_cooling_request_compressor_runtime
+      name: Cooling Request Compressor Runtime
+    - entity: sensor.trane_5tamx_air_handler_indoor_blower_runtime
+      name: Indoor Blower Runtime
+    - entity: sensor.trane_5twv0x_heat_pump_outdoor_fan_runtime
+      name: Outdoor Fan Runtime
+    - entity: sensor.trane_5tamx_air_handler_indoor_stage_1_demand_time
+      name: Indoor Stage 1 Demand Time
+    - entity: sensor.trane_5tamx_air_handler_indoor_stage_2_demand_time
+      name: Indoor Stage 2 Demand Time
+  - type: entities
+    title: Defrost candidates
+    entities:
+    - entity: sensor.trane_5twv0x_heat_pump_defrost_candidates_completed
+      name: Defrost Candidates Completed
+    - entity: sensor.trane_5twv0x_heat_pump_last_defrost_fan_stop
+      name: Last Defrost Fan Stop
+    - entity: sensor.trane_5twv0x_heat_pump_defrost_candidate_runtime
+      name: Defrost Candidate Runtime
+    - entity: sensor.trane_5twv0x_heat_pump_interrupted_defrost_candidates
+      name: Interrupted Defrost Candidates
+    - entity: sensor.trane_5twv0x_heat_pump_defrost_tracking_gaps
+      name: Defrost Tracking Gaps
+  - type: entities
+    title: Stator activity
+    entities:
+    - entity: sensor.trane_5twv0x_heat_pump_stator_enable_starts
+      name: Stator Enable Starts
+    - entity: sensor.trane_5twv0x_heat_pump_stator_enable_cycles_with_level
+      name: Stator Enable Cycles With Level
+    - entity: sensor.trane_5twv0x_heat_pump_stator_enable_runtime
+      name: Stator Enable Runtime
+  - type: entities
+    title: Communications
+    entities:
+    - entity: sensor.trane_link_diagnostics_canopen_boot_reports
+      name: CANopen Boot Reports
+    - entity: sensor.trane_link_diagnostics_last_boot_node
+      name: Last Boot Node
+    - entity: sensor.trane_link_diagnostics_nmt_reset_requests
+      name: NMT Reset Requests
+    - entity: sensor.trane_link_diagnostics_wwdtreset_reports
+      name: WWDTReset Reports
+    - entity: sensor.trane_5twv0x_heat_pump_compressor_feedback_gaps
+      name: Compressor Feedback Gaps
+    - entity: sensor.trane_link_diagnostics_esp_bridge_uptime
+      name: ESP Bridge Uptime

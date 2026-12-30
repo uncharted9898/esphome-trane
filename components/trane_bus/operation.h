@@ -76,7 +76,29 @@ struct Operation {
   };
   Motion compressor, fan, blower, stator;
   Meter outdoor_power, blower_power;
-  Clock request, air, heartbeat[5], heap, stage;
+  Clock request, air, heartbeat[5], heap, stage, indoor_call;
+  uint8_t indoor_code{};
+  uint64_t indoor1{}, indoor2{};
+  uint32_t stator_completions{};
+  bool level_seen{};
+
+  // 0x200 byte 4 mirrors the indoor portion of the structured demand.
+  // No relay, heater current or compressor state is inferred from this field.
+  void indoor(uint32_t now, float value) {
+    const auto dt = indoor_call.step(now, value == 0 || value == 1 || value == 4);
+    if (!indoor_call.valid) return;
+    if (indoor_code == value) {
+      if (value == 1) indoor1 += dt;
+      if (value == 4) indoor2 += dt;
+    }
+    indoor_code = static_cast<uint8_t>(value);
+  }
+
+  std::string indoor_state(uint32_t now) const {
+    if (!indoor_call.fresh(now)) return "Unavailable";
+    return indoor_code == 1 ? "Indoor 1" : indoor_code == 4 ? "Indoor 2" : "No indoor heat demand";
+  }
+
   uint8_t mode{}, flag{}, stage_code{}, last_node{};
   uint32_t boots{}, resets{}, watchdog{}, heap_steps{}, heap_interval{}, heap_value{};
   uint32_t completed{}, interrupted{}, lost{};
@@ -120,13 +142,18 @@ struct Operation {
       return "Code 3 preparation";
     }
     if (mode > 3) return "Unknown request";
-    if (compressor.on) return mode == 1 ? "Cooling" : mode == 2 ? "Heat pump heating" : "Coast / transition";
+    if (compressor.on) {
+      if (mode == 2 && indoor_call.fresh(now) && indoor_code)
+        return indoor_code == 1 ? "Heat pump + indoor 1 demand" : "Heat pump + indoor 2 demand";
+      return mode == 1 ? "Cooling" : mode == 2 ? "Heat pump heating" : "Coast / transition";
+    }
     if (stator.sample.fresh(now) && stator.on && !fan.on)
       return blower.on ? "Stator with blower" : "Stator enabled";
     if (mode || fan.on) return "Transition";
     if (blower.on) {
-      if (stage.fresh(now, 60000) && stage_code == 5) return "Indoor stage 1 demand";
-      if (stage.fresh(now, 60000) && stage_code == 6) return "Indoor stage 2 demand";
+      if (!indoor_call.fresh(now)) return "Blower observed / demand unknown";
+      if (indoor_code == 1) return "Indoor stage 1 demand";
+      if (indoor_code == 4) return "Indoor stage 2 demand";
       return "Blower only observed";
     }
     return stator.sample.fresh(now) ? "Idle" : "Unavailable";
@@ -198,6 +225,7 @@ struct Operation {
           invalidate();
         }
         break;
+      case 0x200: indoor(now, byte(4)); break;
       case 0x281:
         request = {std::isfinite(byte(7)) && byte(4) <= 1, now};
         if (request.valid) {
@@ -205,7 +233,15 @@ struct Operation {
           flag = byte(4);
         }
         break;
-      case 0x282: stator.update(now, byte(1) <= 1, byte(1) == 1); break;
+      case 0x282:
+        if (!stator.sample.fresh(now)) level_seen = false;
+        if (stator.on && stator.complete_start && level_seen && byte(1) == 0) stator_completions++;
+        stator.update(now, byte(1) <= 1, byte(1) == 1);
+        if (!stator.on) level_seen = false;
+        break;
+      case 0x390:
+        if (stator.sample.fresh(now) && stator.on && byte(0) > 0 && byte(0) < 255) level_seen = true;
+        break;
       case 0x308: {
         const float a = field(0), b = field(4);
         air = {a > -99 && b > -99 && a < 250 && b < 250, now};
@@ -228,6 +264,8 @@ struct Operation {
   }
 
   void invalidate() {
+    indoor_call.valid = false;
+    level_seen = false;
     request.valid = air.valid = stage.valid = heap.valid = false;
     outdoor_power.sample.valid = blower_power.sample.valid = false;
     compressor.sample.valid = fan.sample.valid = blower.sample.valid = stator.sample.valid = false;

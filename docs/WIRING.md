@@ -216,3 +216,5 @@ waveshare-trane-homeassistant.yaml
 ```
 
 That file downloads the maintained `trane_bus` and `trane_hvac` external components directly from the `dev` branch during compilation and is intended for ESPHome Device Builder in Home Assistant.
+
+See the [post-installation checks](COMMISSIONING.md) and [profile selection](OPERATIONS.md). The December observer changes require no wiring or termination changes.

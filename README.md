@@ -12,6 +12,10 @@ The current target is a fully communicating R-454B system:
 
 The bridge is a **parallel CAN tap**, not a replacement thermostat or inline gateway. The stock UX360/SC360 remain installed and authoritative.
 
+## Start here
+
+Use the [Device Builder loader](device-builder-dev.example.yaml) with the [wiring guide](docs/WIRING.md) and [commissioning procedure](docs/COMMISSIONING.md). The [operations guide](docs/OPERATIONS.md) covers upgrades, rollback, counters, control qualification and the next field measurements. See the [dashboard](docs/dashboard.yaml), [entity inventory](docs/entities.csv), [CAN dictionary](docs/can-coverage.csv), [December replay](docs/evidence/2026-12-23/replay.md) and [collector commands](docs/collector.md).
+
 ## Current status
 
 ### Working
@@ -27,16 +31,17 @@ The bridge is a **parallel CAN tap**, not a replacement thermostat or inline gat
   - room temperature from `0x490.float[0]`;
   - indoor humidity from `0x490.byte4` with invalid-value filtering;
   - outdoor ambient from `0x380.float[1]`;
-- blower request/feedback/actual airflow telemetry;
+- blower speed request and feedback, airflow target and limit candidates, delivered CFM unresolved;
 - compressor request/actual/target speed families;
 - raw CAN census/capture tooling;
-- structured JSON freshness diagnostics.
+- structured JSON freshness diagnostics, heartbeat expiry and reset reports;
+- indoor heat demand candidate, operating phases, bounded runtime and observed energy by source.
 
 ### Deliberately not enabled
 
 **Application/control TX remains opt-in and fail-closed by default.**
 
-Passive captures proved the historical writer was not a valid CANopen SDO transaction. The October 3, October 5, October 10 and October 11 captures then supplied seven complete stock UX360 `SpOverride.Put` transactions, including the `0x641/0x5C1` CANopen block-SDO handshake and application `{"Ack":"200"}`. The October 6 Technician session independently captured the indoor-fan `IndoorSettings.Put` family for enable/disable plus 50% and 100% requests. The maintained component now has one response-driven nonblocking SDO client shared by those two narrowly qualified write families.
+Passive captures proved the historical writer was not a valid CANopen SDO transaction. The October 3, October 5, October 10 and October 11 captures then supplied the first seven of 18 recorded stock UX360 `SpOverride.Put` transactions, including the `0x641/0x5C1` CANopen block-SDO handshake and application `{"Ack":"200"}`. The October 6 Technician session independently captured the indoor-fan `IndoorSettings.Put` family for enable/disable plus 50% and 100% requests. The maintained component now has one response-driven nonblocking SDO client shared by those two narrowly qualified write families.
 
 `tx_enabled` still defaults to `false`. Setpoints additionally require `qualified_setpoint_tx_enabled: true`; indoor-fan writes independently require `qualified_indoor_fan_tx_enabled: true`. Both qualification gates default to `false`, preventing an older development config containing `tx_enabled: true` from silently gaining write capability after an update. Fan percentage is intentionally limited to the captured 50/100 values. Mode writes, profile requests and arbitrary JSON TX remain blocked because their stock request transactions have not been qualified. Passive monitoring remains the production-safe default.
 

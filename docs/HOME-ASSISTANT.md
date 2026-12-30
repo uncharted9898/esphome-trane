@@ -41,7 +41,9 @@ Enabled by default:
 
 - Return Air Temperature
 - Supply Air Temperature
-- Actual Airflow
+- Supply Minus Return
+- Indoor Heat Demand Candidate
+- Indoor Blower Runtime
 - Total Static Pressure
 - Blower Motor Current
 - Blower Motor Speed
@@ -61,7 +63,7 @@ Enabled by default:
 - Outdoor Air Temperature
 - Outdoor Coil Temperature
 - Liquid Line Temperature
-- Compressor Discharge Temperature
+- Compressor Discharge Temperature Candidate (optional)
 - Compressor Speed Percent
 - Compressor Demand
 - Compressor Speed Request (RPS)
@@ -157,3 +159,7 @@ mode writes remain fail-closed. Check:
 - per-root snapshot ages
 
 before interpreting an empty profile field as a decoder failure.
+
+## Installed profile reference
+
+Use the [dashboard example](dashboard.yaml) with the [entity inventory](entities.csv) and the [counter and migration notes](OPERATIONS.md). The inventory takes precedence over historical display labels. Zone 1 Airflow is a structured percentage. Delivered CFM remains unverified. The raw pressure entities retain legacy psi metadata for compatibility and should stay disabled until calibrated. Preserve the normal loader when collecting raw CAN. Debug adds per-ID displays without changing application TX permissions.

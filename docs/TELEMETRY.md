@@ -20,6 +20,10 @@ Dated reverse-engineering notes live under [evidence/](evidence/). Those notes i
 - **Raw** — preserve value without assigning semantic meaning.
 - **Superseded** — an older interpretation disproved by later captures.
 
+## Current operating evidence
+
+The [December cross-check](evidence/2026-12-23/replay.md) adds an indoor demand mapping, updated stator totals and independent observer replay. See [every tracked CAN ID](can-coverage.csv) and [counter definitions](OPERATIONS.md). Earlier dated totals are historical checkpoints.
+
 ## Environmental telemetry
 
 | Signal | Source | Confidence | Notes |
@@ -36,6 +40,8 @@ The friendly environmental entities intentionally use the live binary sources ab
 
 | CAN field | Current meaning | Confidence | Notes |
 |---|---|---|---|
+| `0x200.byte4` | Indoor heat demand 0/1/4 | Strong candidate | Matches all 156 settled December reports for no indoor demand, ID1 and ID2 respectively. Unknown values expire the inference. |
+| `0x201.byte0` | Latched indoor-related code | Raw | Values persist into idle and HP-only requests. |
 | `0x200.u16@0` | Indoor EEV Position Candidate | Candidate | Tracks a step-like control value; exact OEM label not independently confirmed. |
 | `0x200.u16@2` | Blower Speed Request Candidate | Strong candidate | 2026-09-27 long-run data shows numeric `IndoorStatus.E` tracks this word at ~7.9 request units per percent (correlation ~0.99); it leads the `0x318.u16@4` motor-speed feedback through starts, modulation, and coast-down. |
 | `0x280.float[0]` | Compressor Speed Request | Strong/confirmed | Commanded/requested compressor RPS. Tracks ~29 RPS low load, ~40-43 moderate load, ~57.5-58 high load, and changes ahead of achieved speed on shutdown. |
@@ -43,7 +49,7 @@ The friendly environmental entities intentionally use the live binary sources ab
 | `0x281.u16@0` | Airflow Target Candidate | Strong candidate | Airflow-shaped, but 2026-09-27 startup/shutdown timing disproves delivered/actual airflow: it jumps to ~720 before blower current/power and `0x318` feedback leave zero, and remains nonzero briefly after the blower stops. |
 | `0x281.u16@2` | Raw fixed/configuration field | Raw | Often 500; remains 500 with blower stopped, so not actual airflow. |
 | `0x281.byte6` | Compressor Demand Mirror | Confirmed/strong | Matches structured `OdStatus.CompDemandPercent` exactly at independent 72, 82, 84 and 82 percent updates. |
-| `0x281.byte7` | Compressor Request Mode Candidate (raw retained) | Strong for 0/1/2; 3 defrost-related heating request variant candidate; others unqualified | October 17 cooling carries 1, October 19 HP Stage 1 carries 2, idle/stator and fan-only carry 0. November 10 code 3 overlaps HP1+ID2. November 12–28 adds 15 code-3 intervals; fourteen show outdoor fan stop/restart while compressor and indoor blower continue, outdoor-coil warming and indoor refrigerant cooling. HP2+ID1 and HP2+ID2 also occur with code 2. Existing disabled text diagnostic is historical/incomplete; code 3 is not a direct ID2 mirror, confirmed valve/relay state or writable system mode. One code 11 frame during collector loss remains unqualified. |
+| `0x281.byte7` | Compressor Request Mode Candidate (raw retained) | Strong for 0/1/2; 3 defrost-related heating request variant candidate; others unqualified | October 17 cooling carries 1, October 19 HP Stage 1 carries 2, idle/stator and fan-only carry 0. November 10 code 3 overlaps HP1+ID2. November 12–28 adds 15 code-3 intervals; fourteen show outdoor fan stop/restart while compressor and indoor blower continue, outdoor-coil warming and indoor refrigerant cooling. HP2+ID1 and HP2+ID2 also occur with code 2. The disabled text diagnostic identifies a defrost-related candidate; code 3 is not a direct ID2 mirror, confirmed valve/relay state or writable system mode. One code 11 frame during collector loss remains unqualified. |
 | `0x281.u16@6` | Composite raw only | Raw | Literally byte6 + (byte7 << 8); not independent telemetry. |
 | `0x282.byte1` | Stator Heat Enable | Confirmed/strong | Across 989 completed stationary intervals through 2026-11-28 (four newly captured intervals overlap compressor request without movement), this bit consistently asserts about 9-10 s before stator-heating current/power appears, remains asserted through the heat interval, and clears as the load returns to standby. The 10/06 carry-out closes cleanly just after midnight on 10/07. Compressor and outdoor fan stay stopped throughout isolated cycles. |
 | `0x283.float[0..1]` | Indoor Temperature 1/2 Candidate | Candidate | Likely refrigeration/coil family; do not relabel as simple inlet/coil air without Technician correlation. |

@@ -1,0 +1,106 @@
+ID,Dec15–23 frames,DLC,changing bits in wire order,payload changes,equipment family,fields (all unlisted bytes unresolved),confidence,exposure,evidence
+0x000,0,,,,Network,"b0 NMT command, b1 destination",protocol,capture+HA+native,CANOPEN-LINK-TRANSPORT
+0x081,0,,,,Network,"node 1 EMCY-shaped, code u16@0",candidate,capture+HA,CANOPEN-LINK-TRANSPORT
+0x083,0,,,,Network,"node 3 EMCY-shaped, code u16@0",candidate,capture+HA,CANOPEN-LINK-TRANSPORT
+0x200,369255,8,ff01ff0305000000,10504,Indoor,"u16@0 EEV candidate, u16@2 speed request, byte 4 indoor demand 0/1/4",strong candidate,capture+HA+native,TELEMETRY
+0x201,367211,7,0b00000000000000,78,Indoor,"byte 0 latches 0/1/2/8, see indoor comparison",raw,capture+debug+HA,census
+0x202,0,,,,Unknown,unassigned,raw,capture+debug,census
+0x203,367174,2,0000000000000000,0,Unknown,unassigned,raw,capture,census
+0x204,0,,,,Unknown,unassigned,raw,capture+debug,census
+0x205,0,,,,Unknown,unassigned,raw,capture+debug,census
+0x206,0,,,,Unknown,unassigned,raw,capture+debug,census
+0x207,0,,,,Unknown,unassigned,raw,capture+debug,census
+0x208,367179,5,0000000000000000,0,Unknown,unassigned,raw,capture,census
+0x209,0,,,,Unknown,unassigned,raw,capture+debug,census
+0x20A,0,,,,Unknown,unassigned,raw,capture+debug,census
+0x20B,0,,,,Unknown,unassigned,raw,capture+debug,census
+0x20C,0,,,,Unknown,unassigned,raw,capture+debug,census
+0x20D,367174,4,0000000000000000,0,Unknown,unassigned,raw,capture,census
+0x20E,0,,,,Unknown,unassigned,raw,capture+debug,census
+0x20F,0,,,,Unknown,unassigned,raw,capture+debug,census
+0x210,0,,,,Unknown,unassigned,raw,capture+debug,census
+0x240,146871,3,0000000000000000,0,Unknown,unassigned,raw,capture+debug,census
+0x250,146870,4,0000000000000000,0,Unknown,unassigned,raw,capture+debug,census
+0x251,146870,4,0000000000000000,0,Unknown,unassigned,raw,capture+debug,census
+0x252,367178,4,0000000000000000,0,Unknown,unassigned,raw,capture+debug,census
+0x260,146871,8,0000000000000000,0,Unknown,unassigned,raw,capture+debug,census
+0x261,146870,5,0000000000000000,0,Unknown,unassigned,raw,capture+debug,census
+0x262,367174,1,0000000000000000,0,Unknown,unassigned,raw,capture+debug,census
+0x280,369518,8,ffffff430000a07e,6925,Outdoor,"f0 speed request, f1 raw (not PF)",strong,capture+HA,TELEMETRY
+0x281,370946,8,ff07ff0101007f03,14111,System,"u16@0 airflow target candidate, @2 config, b4 phase flag, b6 demand, b7 request",mixed,capture+HA+native,TELEMETRY
+0x282,367292,8,0001000000000000,311,Outdoor,b1 stator enable,strong,capture+debug+HA+native,TELEMETRY
+0x283,402121,8,ffffffffffffffff,90001,Indoor,f0/f1 temperature family,candidate,capture+HA,TELEMETRY
+0x284,367174,2,0000000000000000,0,Unknown,unassigned,raw,capture,census
+0x285,367174,1,0000000000000000,0,Unknown,unassigned,raw,capture,census
+0x2D0,400147,6,0000ff03ff010000,34642,Indoor,"u16@2 humidity-correlated, @4 airflow limit candidate",candidate,capture+debug+HA,TELEMETRY
+0x2D1,388599,6,0000000000000000,0,Unknown,unassigned,raw,capture,census
+0x2D2,777182,4,0000000000000000,0,Unknown,unassigned,raw,capture,census
+0x300,396929,8,ffffff01ffffff03,38206,Indoor,"f0 gas, f1 liquid, difference only",candidate,capture+HA,TELEMETRY
+0x308,399112,8,ffff1f00ffffff01,40381,Indoor,"f0 return, f1 supply, f1 minus f0",confirmed,capture+HA+native,TELEMETRY
+0x310,259112,8,feffff3f00000000,15457,Indoor,f0 static pressure,strong,capture+HA,TELEMETRY
+0x318,259111,8,00f0ff3fff07ff03,15087,Indoor,"f0 current candidate, u16@4 speed feedback, @6 raw",strong,capture+HA+native,TELEMETRY
+0x320,259110,4,ffffff4300000000,10224,Indoor,f0 motor input power,strong,capture+HA+native,TELEMETRY
+0x328,388611,8,0000000000000000,0,Unknown,unassigned,raw,capture+debug,census
+0x330,388611,4,0000000000000000,0,Unknown,unassigned,raw,capture+debug,census
+0x380,391353,8,00000000ffffff03,23182,Outdoor,"f0 -99 sentinel, f1 ambient",confirmed,capture+HA,TELEMETRY
+0x381,423302,8,ffffffffffffff01,126956,Outdoor,"f0 coil, f1 discharge",candidate,capture+HA,TELEMETRY
+0x382,413337,8,ffffff03ffffff03,87273,Outdoor,"f0 suction line, f1 liquid line",strong,capture+HA,TELEMETRY
+0x383,389387,8,ffffff01ffffff01,12541,Outdoor,"f0 suction, f1 high side, pressure basis unresolved",mixed,capture+HA,TELEMETRY
+0x384,442754,8,ffffff7f7f00fe07,144882,Outdoor,"f0 achieved speed, u16@4 DC bus, @6 fan feedback",strong,capture+HA+native,TELEMETRY
+0x385,403598,8,00e0ff4700ffff7f,43829,Outdoor,"f0 compressor power, f1 ceiling, reject 65535",candidate,capture+HA,TELEMETRY
+0x386,385613,8,0000000000001c00,16,Outdoor,"f0 and f1 raw, f1 varies 50–54",raw,capture+HA,census
+0x387,386062,8,00000000ffffff3f,1191,Outdoor,"f0 speed reference, f1 fan current",candidate,capture+HA,TELEMETRY
+0x388,390319,8,ffffff7fffffff7f,12161,Outdoor,f0/f1 phase currents,candidate,capture+HA,TELEMETRY
+0x389,397245,8,ffffff7fffffff7f,29619,Outdoor,"f0 phase current, f1 input current",candidate,capture+HA,TELEMETRY
+0x38A,385612,4,0000000000000000,0,Unknown,unassigned,raw,capture,census
+0x38B,385609,8,0000000000000000,0,Unknown,unassigned,raw,capture,census
+0x38C,537502,8,0000000000f0ff07,537492,Outdoor,f1 total input power,strong,capture+HA+native,TELEMETRY
+0x38D,385610,8,0000000000000000,0,Unknown,unassigned,raw,capture,census
+0x38E,385609,1,0000000000000000,0,Unknown,unassigned,raw,capture,census
+0x38F,404058,8,00001f00ffffff7f,62527,Outdoor,"f0 line voltage, f1 raw",strong,capture+HA,TELEMETRY
+0x390,2238,8,3f00000000000000,2237,Outdoor,"b0 stator level, units unknown",strong,capture+HA+native,TELEMETRY
+0x3C0,933,4,00f0ff0300000000,932,Unknown,u16@0 and @2,raw,capture+debug+HA,census
+0x3D0,18038,8,00000000ffff7f00,18037,Outdoor,f1 minimum speed,candidate,capture+HA,TELEMETRY
+0x3E0,2456,5,ffff0f0000000000,2455,Outdoor,"f0 minimum speed family, b4 status",candidate,capture+HA,TELEMETRY
+0x410,20884,8,ffff7f00ffff7f00,20883,Outdoor,f0/f1 drive temperatures,candidate,capture+HA,TELEMETRY
+0x420,388628,6,000000003f000000,94,Unknown,u16@4 closely tracks indoor RH,raw,capture+debug+HA,census
+0x430,155270,8,ffff0f00ffffff80,155269,Outdoor,"f0 fan electronics candidate, f1 raw",candidate,capture+debug+HA,TELEMETRY
+0x450,155286,8,ffff7f00ffff3f00,155285,Unknown,f0/f1 unqualified,raw,capture+debug+HA,census
+0x460,156970,8,ffff3f0000000000,3766,Outdoor,f0 electronics thermal family,candidate,capture+HA,TELEMETRY
+0x490,367251,5,00001e001f000000,194,Zone,"f0 room temperature, b4 RH 0–100",confirmed,capture+HA,TELEMETRY
+0x491,367178,5,0000000000000000,0,Zone,f0 and b4 secondary slot,candidate,capture+HA,TELEMETRY
+0x492,367178,5,0000000000000000,0,Zone,f0 and b4 secondary slot,candidate,capture+HA,TELEMETRY
+0x493,367177,5,0000000000000000,0,Zone,f0 and b4 secondary slot,candidate,capture+HA,TELEMETRY
+0x494,367175,5,0000000000000000,0,Zone,f0 and b4 secondary slot,candidate,capture+HA,TELEMETRY
+0x495,367175,5,0000000000000000,0,Zone,f0 and b4 secondary slot,candidate,capture+HA,TELEMETRY
+0x496,0,,,,Unknown,unassigned,raw,capture+debug,census
+0x4B0,367178,5,0000000000000000,0,Unknown,unassigned,raw,capture,census
+0x4B1,372403,4,ffff0f0000000000,12953,System,"u32@0 epoch seconds, stepped and offset",strong,capture+HA,TELEMETRY
+0x4B2,367178,8,0000000000000000,0,Zone,f0/f1,raw,capture+HA,census
+0x4B3,367177,1,0000000000000000,0,Unknown,unassigned,raw,capture,census
+0x4B4,367177,1,0000000000000000,0,Unknown,unassigned,raw,capture,census
+0x4C0,146870,5,0000000000000000,0,Unknown,unassigned,raw,capture+debug,census
+0x4C1,146870,5,0000000000000000,0,Unknown,unassigned,raw,capture+debug,census
+0x4C2,146871,5,0000000000000000,0,Unknown,unassigned,raw,capture+debug,census
+0x4C3,146871,5,0000000000000000,0,Unknown,unassigned,raw,capture+debug,census
+0x4C4,146871,5,0000000000000000,0,Unknown,unassigned,raw,capture+debug,census
+0x4C5,146871,5,0000000000000000,0,Unknown,unassigned,raw,capture+debug,census
+0x53D,367174,5,0000000000000000,0,Network,b0 unqualified,raw,capture+HA,CANOPEN-LINK-TRANSPORT
+0x53E,367181,6,0000000000000000,0,Network,b5 node count,candidate,capture+HA,CANOPEN-LINK-TRANSPORT
+0x540,0,,,,Unknown,unassigned,raw,capture+debug,census
+0x560,0,,,,Unknown,unassigned,raw,capture+debug,census
+0x581,0,,,,Network,"601 SDO response, object 300A:00",protocol,capture+native,CANOPEN-LINK-TRANSPORT
+0x5A1,0,,,,Network,"621 SDO response, object 300A:00",protocol,capture+debug+native,CANOPEN-LINK-TRANSPORT
+0x5C1,18219,8,d30f300007000000,18218,Network,"641 SDO response, object 300A:00",protocol,capture+HA+native,CANOPEN-LINK-TRANSPORT
+0x5C9,17824,8,037f7f007f000000,17823,Network,"649 SDO response, object 300A:00",protocol,capture+HA+native,CANOPEN-LINK-TRANSPORT
+0x601,0,,,,Network,"601 SDO request, object 300A:00",protocol,capture+HA+native,CANOPEN-LINK-TRANSPORT
+0x621,0,,,,Network,"621 SDO request, object 300A:00",protocol,capture+debug+HA+native,CANOPEN-LINK-TRANSPORT
+0x641,18749,8,ff7f7f7f7f7f7f7f,18748,Network,"641 SDO request, object 300A:00",protocol,capture+HA+native,CANOPEN-LINK-TRANSPORT
+0x649,57251,8,ff7f7f7fff7f7f7f,57250,Network,"649 SDO request, object 300A:00",protocol,capture+HA+native,CANOPEN-LINK-TRANSPORT
+0x701,146871,1,0000000000000000,0,Network,node 1 b0 NMT state,protocol,capture+HA+native,CANOPEN-LINK-TRANSPORT
+0x702,155442,1,0000000000000000,0,Network,node 2 b0 NMT state,protocol,capture+HA+native,CANOPEN-LINK-TRANSPORT
+0x703,155354,1,0000000000000000,0,Network,node 3 b0 NMT state,protocol,capture+HA+native,CANOPEN-LINK-TRANSPORT
+0x704,155442,1,0000000000000000,0,Network,node 4 b0 NMT state,protocol,capture+HA+native,CANOPEN-LINK-TRANSPORT
+0x705,154243,1,0000000000000000,0,Network,node 5 b0 NMT state,protocol,capture+HA+native,CANOPEN-LINK-TRANSPORT
+0x7E4,0,,,,Network,LSS server,protocol,capture+HA+native,CANOPEN-LINK-TRANSPORT
+0x7E5,146862,8,0000000000000000,0,Network,LSS manager,protocol,capture+HA+native,CANOPEN-LINK-TRANSPORT

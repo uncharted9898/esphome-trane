@@ -4,22 +4,27 @@ python tools/audit_trane_days.py trane-YYYY-MM-DD.tar.gz ... > audit.json
 """
 import argparse
 from collections import Counter, defaultdict
+from contextlib import nullcontext
 import json
+import struct
 from pathlib import Path
 import tarfile
 
+from indoor_stage_audit import compare
 from trane_capture_analyzer import Frame, reassemble_json, SEGMENTED_JSON_IDS, SDO_RESPONSE_TO_REQUEST
 
 CHANNELS = set(SEGMENTED_JSON_IDS) | set(SDO_RESPONSE_TO_REQUEST) | {0, *range(0x701, 0x706)}
 
 
-def audit(paths):
+def audit(paths, output=None):
     counts, changes, masks, previous = Counter(), Counter(), defaultdict(int), {}
     dlcs = defaultdict(set)
     frames, collected = [], []
     gaps = []
     last = None
     seen = set()
+    codes = {0x200: [], 0x201: []}
+    ordinal = 0
     for path in sorted(paths, key=lambda p: p.name):
         with tarfile.open(path, "r:gz") as archive:
             for item in sorted(archive.getmembers(), key=lambda m: m.name):
@@ -36,11 +41,14 @@ def audit(paths):
                             continue
                         if row["type"] != "can" or row["frame_kind"] != "S":
                             continue
+                        ordinal += 1
                         key = row["can_id_int"]
                         tick = row["device_tick_ms"]
                         data = bytes.fromhex(row["data"])
                         if len(data) != row["dlc"] or len(data) > 8:
                             raise ValueError("invalid DLC in " + item.name)
+                        if output is not None:
+                            output.write(struct.pack("<IHB8s", tick, key, len(data), data))
                         if last is not None and (tick-last) % (1 << 32) > 10000:
                             gaps.append((tick-last) % (1 << 32))
                         last = tick
@@ -51,10 +59,14 @@ def audit(paths):
                             changes[key] += 1
                             masks[key] |= word ^ previous[key]
                         previous[key] = word
+                        if key in codes:
+                            offset = 4 if key == 0x200 else 0
+                            if len(data) > offset:
+                                codes[key].append((ordinal, tick, data[offset]))
                         if key in CHANNELS and (key < 0x700 or data == bytes(1)):
-                            frames.append(Frame(len(frames), "S", tick, key, len(data), data))
+                            frames.append(Frame(ordinal, "S", tick, key, len(data), data))
     replay = reassemble_json(frames)
-    return dict(hours=len(seen), frames=sum(counts.values()), gaps_ms=gaps,
+    return dict(indoor=compare(replay, codes), hours=len(seen), frames=sum(counts.values()), gaps_ms=gaps,
                 collector=len(collected), replay=len(replay),
                 ordered_match=collected == [(m["can_id"], m["json"]) for m in replay],
                 ids={f"0x{k:03X}": dict(count=counts[k], dlc=sorted(dlcs[k]), changes=changes[k],
@@ -64,4 +76,7 @@ def audit(paths):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("days", nargs="+", type=Path)
-    print(json.dumps(audit(parser.parse_args().days), indent=2))
+    parser.add_argument("--frames", type=Path, help="private binary replay stream, new file only")
+    args = parser.parse_args()
+    with args.frames.open("xb") if args.frames else nullcontext() as output:
+        print(json.dumps(audit(args.days, output), indent=2))

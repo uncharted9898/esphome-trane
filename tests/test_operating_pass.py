@@ -113,6 +113,16 @@ int main() {
   for(unsigned t=546000;t<1308847;t+=2000) step(t,0,0,0,0,false);
   assert(o.interrupted==1 && o.completed==1 && o.state(1308846)=="Interrupted / shutdown");
   assert(o.state(1400000)=="Unavailable");
+  o.indoor(0,1);
+  o.indoor(2000,1);
+  o.indoor(4000,4);
+  o.indoor(6100,4);
+  assert(o.indoor1==2000 && o.indoor2==2100 && o.indoor_state(6200)=="Indoor 2");
+  o.indoor(6200,2);
+  assert(o.indoor_state(6300)=="Unavailable");
+  o.indoor(7000,4);
+  o.indoor(13000,4);
+  assert(o.indoor2==2100 && o.indoor_state(19000)=="Unavailable");
   Operation::Motion m;
   m.update(0xffffff00,true,false);
   m.update(0xfffffff0,true,true);

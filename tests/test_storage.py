@@ -45,3 +45,41 @@ class StorageTests(unittest.TestCase):
         self.assertFalse(status(self.root)["recent_can"])
         (self.root / "trane.live").touch()
         self.assertTrue(status(self.root)["recent_can"])
+
+
+class WatchdogTests(unittest.IsolatedAsyncioTestCase):
+    async def test_stuck_tick_stops_subscription(self):
+        from types import ModuleType, SimpleNamespace
+        from unittest.mock import AsyncMock, patch
+        import trane_log_collector as collector
+
+        api = ModuleType("aioesphomeapi")
+        api.APIClient = lambda *a, **kw: object()
+        api.LogLevel = SimpleNamespace(LOG_LEVEL_VERY_VERBOSE=7)
+        runner = ModuleType("aioesphomeapi.log_runner")
+        stop = AsyncMock()
+        clock = SimpleNamespace(now=0)
+        clock.monotonic = lambda: clock.now
+
+        async def subscribe(client, callback, **kwargs):
+            row = SimpleNamespace(level=3, message=b"TRANE_CAN_LIVE,S,12,318,1,00")
+            callback(row)
+            clock.now = 119
+            callback(row)
+            return stop
+
+        async def timeout(awaitable, timeout):
+            if timeout == 10:
+                return await awaitable
+            awaitable.close()
+            clock.now = 121
+            raise collector.asyncio.TimeoutError
+
+        runner.async_run = subscribe
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(sys.modules, {
+            "aioesphomeapi": api, "aioesphomeapi.log_runner": runner
+        }), patch.object(collector, "time", clock), patch.object(collector, "install_stop_handlers", return_value=[]), \
+                patch.object(collector.asyncio, "wait_for", timeout):
+            args = collector.build_parser().parse_args(["example", "-o", str(Path(tmp)/"trane.jsonl")])
+            self.assertEqual(await collector.collect(args), 1)
+            stop.assert_awaited_once()

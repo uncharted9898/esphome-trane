@@ -252,3 +252,7 @@ An app-side name can become a friendly runtime entity only after at least one of
 For pressure, CFM, EEV position, and A2L concentration, prefer multiple numeric points rather than a single matching value.
 
 Until then, keep the raw candidate visible only as diagnostic/discovery data.
+
+## December follow-up
+
+Include 0x200 byte 4 and 0x201 byte 0 in synchronized indoor stage captures. Only the first tracked every settled structured demand in the December [cross-check](evidence/2026-12-23/replay.md). Board identity alone cannot establish A2L concentration or status. Preserve the monitor object name and scope with Y, AE and AF. A single letter outside the documented object is insufficient.

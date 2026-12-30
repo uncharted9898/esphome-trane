@@ -670,6 +670,50 @@ binary_sensor:
 
 sensor:
   - platform: template
+    name: "Indoor Stage 1 Demand Time"
+    device_id: dev_air_handler
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 0
+    unit_of_measurement: "s"
+    lambda: 'return id(trane_link).operation().indoor1 / 1000.0f;'
+
+  - platform: template
+    name: "Indoor Stage 2 Demand Time"
+    device_id: dev_air_handler
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 0
+    unit_of_measurement: "s"
+    lambda: 'return id(trane_link).operation().indoor2 / 1000.0f;'
+
+  - platform: template
+    name: "Stator Enable Cycles With Level"
+    device_id: dev_heat_pump
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 0
+    lambda: 'return id(trane_link).operation().stator_completions;'
+
+  - platform: template
+    name: "0x200 Byte 4 Raw"
+    device_id: dev_discovery
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 3s
+    accuracy_decimals: 0
+    lambda: 'return id(trane_link).get_last_byte_or_nan(0x200, 4);'
+
+  - platform: template
+    name: "0x201 Byte 0 Raw"
+    device_id: dev_discovery
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 3s
+    accuracy_decimals: 0
+    lambda: 'return id(trane_link).get_last_byte_or_nan(0x201, 0);'
+
+  - platform: template
     name: "Supply Minus Return"
     device_id: dev_air_handler
     update_interval: 30s
@@ -1255,6 +1299,12 @@ sensor:
     lambda: 'return id(trane_link).get_capture_overwrites();'
 
 text_sensor:
+  - platform: template
+    name: "Indoor Heat Demand Candidate"
+    device_id: dev_air_handler
+    update_interval: 2s
+    lambda: 'return {id(trane_link).operation().indoor_state(millis())};'
+
   - platform: template
     name: "Observed Operation"
     device_id: dev_sc360
