@@ -17,8 +17,8 @@ IMAGE = "local/trane-collector:3"
 APP = Path("/root/tranelogs")
 DATA = Path("/data/trane")
 SCRIPT = "trane_log_collector.py"
-REV = "1b7377fc695fa6320b5b9fe7d616cf63c625b04c"
-SHA = "e7b7503c78ea823ea8316d7fdbfe79b24e619eb08850201948d5995278e3b415"
+REV = "35a51c7ee72c328f0e843dcc56669fb16759eb2f"
+SHA = "8130550d3b6e8dec30da920ee5d9a90f6883668dd89018e6b34605ecb0780f22"
 URL = f"https://raw.githubusercontent.com/uncharted9898/esphome-trane/{REV}/tools/{SCRIPT}"
 DOCKERFILE = """FROM python:3.13-slim
 RUN pip install --no-cache-dir aioesphomeapi==46.34.0 && python -c "from aioesphomeapi.log_runner import async_run"

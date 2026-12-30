@@ -83,3 +83,22 @@ class WatchdogTests(unittest.IsolatedAsyncioTestCase):
             args = collector.build_parser().parse_args(["example", "-o", str(Path(tmp)/"trane.jsonl")])
             self.assertEqual(await collector.collect(args), 1)
             stop.assert_awaited_once()
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux collector lock")
+    async def test_startup_failure_releases_lock_for_retry(self):
+        from unittest.mock import patch
+        import trane_log_collector as collector
+
+        with tempfile.TemporaryDirectory() as tmp:
+            args = collector.build_parser().parse_args(["example", "-o", str(Path(tmp)/"trane.jsonl")])
+
+            async def failed_subscription(args, writer, base):
+                writer.write({"type": "collector", "event": "start"})
+                with self.assertRaises(BlockingIOError):
+                    await collector.collect(args)
+                raise RuntimeError("startup failed")
+
+            with patch.object(collector, "run_subscription", failed_subscription):
+                for _ in range(2):
+                    with self.assertRaisesRegex(RuntimeError, "startup failed"):
+                        await collector.collect(args)
