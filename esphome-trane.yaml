@@ -22,12 +22,16 @@ esphome:
   devices:
     - id: dev_thermostat
       name: "Trane Thermostat UX360"
+      relation: via
     - id: dev_sc360
       name: "Trane SC360 Controller"
+      relation: via
     - id: dev_air_handler
       name: "Trane Air Handler"
+      relation: via
     - id: dev_heat_pump
       name: "Trane Heat Pump"
+      relation: via
 
 external_components:
   - source:

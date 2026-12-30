@@ -13,14 +13,19 @@ esphome:
   devices:
     - id: dev_thermostat
       name: "Trane UX360"
+      relation: via
     - id: dev_sc360
       name: "Trane SC360"
+      relation: via
     - id: dev_air_handler
       name: "Trane 5TAMX Air Handler"
+      relation: via
     - id: dev_heat_pump
       name: "Trane 5TWV0X Heat Pump"
+      relation: via
     - id: dev_discovery
       name: "Trane Link Discovery"
+      relation: child
 
 # Count traffic that does not yet belong to the protocol inventory. This is a
 # diagnostic counter, not an attempt to assign semantics to unknown IDs.

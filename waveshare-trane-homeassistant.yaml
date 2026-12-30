@@ -33,16 +33,22 @@ esphome:
   devices:
     - id: dev_thermostat
       name: "Trane UX360 Thermostat"
+      relation: via
     - id: dev_sc360
       name: "Trane SC360 Controller"
+      relation: via
     - id: dev_air_handler
       name: "Trane 5TAMX Air Handler"
+      relation: via
     - id: dev_heat_pump
       name: "Trane 5TWV0X Heat Pump"
+      relation: via
     - id: dev_mitigation
       name: "Trane Mitigation Control Board"
+      relation: via
     - id: dev_discovery
       name: "Trane Link Diagnostics"
+      relation: child
 
 esp32:
   variant: esp32s3
