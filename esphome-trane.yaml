@@ -22,17 +22,23 @@ esphome:
   devices:
     - id: dev_thermostat
       name: "Trane Thermostat UX360"
+      relation: via
     - id: dev_sc360
       name: "Trane SC360 Controller"
+      relation: via
     - id: dev_air_handler
       name: "Trane Air Handler"
+      relation: via
     - id: dev_heat_pump
       name: "Trane Heat Pump"
+      relation: via
 
 external_components:
   - source:
       type: local
       path: components
+    # Legacy profile remains observation-first and uses climate automation
+    # fallbacks. Guarded profiles explicitly add/configure trane_bus instead.
     components: [trane_hvac]
 
 esp32:
@@ -189,7 +195,16 @@ globals:
     initial_value: '"off"'
 
 # ---------------------------------------------------------------------------
-# Transmit script — sends a JSON string as segmented CAN frames on 0x641
+# Historical transmit script surface.
+#
+# This used to send the repository's original guessed 0x641 framing. Passive
+# target captures now prove that Trane JSON is carried by a real CANopen SDO
+# download to manufacturer object 0x300A:00, with mandatory server handshakes.
+# The old sequence omitted the object index and those handshakes, so it is not
+# safe to emit. Keep the script ID for legacy climate/API wiring, but fail
+# closed because this monolithic profile is not wired to the maintained,
+# response-driven trane_bus SDO client. Qualified control belongs in the
+# guarded Waveshare profiles, not in this historical transmit script.
 # ---------------------------------------------------------------------------
 script:
   - id: can_transmit_json
@@ -197,38 +212,9 @@ script:
       payload: string
     then:
       - lambda: |-
-          int total = payload.size();
-          // Header frame: 0xC2, length LE uint32, padding
-          std::vector<uint8_t> f0 = {
-            0xC2,
-            (uint8_t)(total & 0xFF),
-            (uint8_t)((total >> 8) & 0xFF),
-            0x00, 0x00, 0x00, 0x00, 0x00
-          };
-          id(hvac_can).send_data(0x641, false, f0);
-          delay(2);
-          // Continuation and last frames
-          int offset = 0;
-          uint8_t seq = 1;
-          while (offset < total) {
-            int remaining = total - offset;
-            std::vector<uint8_t> frame(8, 0);
-            if (remaining <= 7) {
-              frame[0] = 0x80 | (uint8_t)(remaining + 1);
-              for (int i = 0; i < remaining; i++)
-                frame[i + 1] = payload[offset + i];
-              id(hvac_can).send_data(0x641, false, frame);
-              break;
-            } else {
-              frame[0] = seq++;
-              for (int i = 0; i < 7; i++)
-                frame[i + 1] = payload[offset + i];
-              id(hvac_can).send_data(0x641, false, frame);
-              offset += 7;
-              delay(2);
-            }
-          }
-          ESP_LOGI("trane_tx", "Sent: %s", payload.c_str());
+          ESP_LOGW("trane_tx",
+                   "Blocked legacy JSON TX: historical writer is not connected to the qualified trane_bus SDO client; payload=%s",
+                   payload.c_str());
 
 # ---------------------------------------------------------------------------
 # Numeric sensors
@@ -1594,7 +1580,7 @@ canbus:
                   return;
               }
               char buf[80];
-              int pos = snprintf(buf, sizeof(buf), "ID:%03X ", can_id);
+              int pos = snprintf(buf, sizeof(buf), "ID:%03X ", static_cast<unsigned>(can_id));
               for (int i = 0; i < (int)x.size() && pos < 72; i++)
                 pos += snprintf(buf+pos, sizeof(buf)-pos, "%02X ", x[i]);
               ESP_LOGV("canbus", "%s", buf);
