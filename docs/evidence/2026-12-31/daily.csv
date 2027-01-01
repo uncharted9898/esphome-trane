@@ -1,0 +1,5 @@
+utc_date,hour_files,frames,json_matched,starts,observed_minutes,peak_rps,code3,fan_stops,stator_closures,id2_heat_seconds,id2_code3_seconds
+2026-12-24,4,341122,104,0,0,0,0,0,3,0,0
+2026-12-29,19,2058447,1978,2,212.214,81.5,2,2,11,0,115.696
+2026-12-30,24,2633656,1966,6,315.677,76.4,3,2,9,0,111.318
+2026-12-31,24,2627571,1462,3,201.644,84.8,0,0,16,1028.999,0

@@ -15,6 +15,10 @@ views:
       name: System Demand Stage
     - entity: sensor.trane_5tamx_air_handler_indoor_heat_demand_candidate
       name: Indoor Heat Demand Candidate
+    - entity: sensor.trane_5tamx_air_handler_indoor_stage_2_with_heating_request_time
+      name: Indoor 2 with heating request (s)
+    - entity: sensor.trane_5tamx_air_handler_indoor_stage_2_with_code_3_request_time
+      name: Indoor 2 with code 3 request (s)
     - entity: sensor.trane_link_diagnostics_stator_heat_motion
       name: Stator Heat Motion
   - type: entities

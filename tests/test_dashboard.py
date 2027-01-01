@@ -13,7 +13,7 @@ class DashboardTests(unittest.TestCase):
     def test_inventory_and_visible_cards(self):
         self.assertEqual((ROOT / "docs/entities.csv").read_text(), render())
         rows = list(entities())
-        self.assertEqual(sum(r["profile"] == "normal" for r in rows), 331)
+        self.assertEqual(sum(r["profile"] == "normal" for r in rows), 333)
         self.assertEqual(len({entity_id(row) for row in rows}), len(rows))
         allowed = {entity_id(row) for row in rows if row["profile"] == "normal"
                    and row.get("disabled_by_default") != "true"}

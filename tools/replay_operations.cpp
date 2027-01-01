@@ -40,6 +40,8 @@ int main() {
               op.completed, op.interrupted, op.lost);
   std::printf("stator starts %u, complete with level %u, ID1 %.3f min, ID2 %.3f min\n",
               op.stator.starts, op.stator_completions, op.indoor1 / 60000., op.indoor2 / 60000.);
+  std::printf("ID2 with heating request %.3f s, with code 3 %.3f s\n",
+              op.indoor2_heat / 1000., op.indoor2_code3 / 1000.);
   for (const auto *meter : {&op.outdoor_power, &op.blower_power})
     std::printf("%s %.5f kWh over %.3f h\n", meter == &op.outdoor_power ? "outdoor" : "blower",
                 meter->kwh(), meter->covered / 3600000.);

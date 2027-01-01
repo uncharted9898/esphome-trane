@@ -79,6 +79,9 @@ struct Operation {
   Clock request, air, heartbeat[5], heap, stage, indoor_call;
   uint8_t indoor_code{};
   uint64_t indoor1{}, indoor2{};
+  // Subsets of indoor2. Exclude ambiguous edges and stale request intervals.
+  uint64_t indoor2_heat{}, indoor2_code3{};
+  uint8_t indoor_mode{255};
   uint32_t stator_completions{};
   bool level_seen{};
 
@@ -87,10 +90,16 @@ struct Operation {
   void indoor(uint32_t now, float value) {
     const auto dt = indoor_call.step(now, value == 0 || value == 1 || value == 4);
     if (!indoor_call.valid) return;
+    const uint8_t observed = request.fresh(now) ? mode : 255;
     if (indoor_code == value) {
       if (value == 1) indoor1 += dt;
-      if (value == 4) indoor2 += dt;
+      if (value == 4) {
+        indoor2 += dt;
+        if (indoor_mode == observed && observed == 2) indoor2_heat += dt;
+        if (indoor_mode == observed && observed == 3) indoor2_code3 += dt;
+      }
     }
+    indoor_mode = observed;
     indoor_code = static_cast<uint8_t>(value);
   }
 
@@ -147,6 +156,9 @@ struct Operation {
         return indoor_code == 1 ? "Heat pump + indoor 1 demand" : "Heat pump + indoor 2 demand";
       return mode == 1 ? "Cooling" : mode == 2 ? "Heat pump heating" : "Coast / transition";
     }
+    if (!mode && blower.on && indoor_call.fresh(now) && indoor_code && !fan.on &&
+        stator.sample.fresh(now) && stator.on)
+      return indoor_code == 1 ? "Indoor 1 demand + stator" : "Indoor 2 demand + stator";
     if (stator.sample.fresh(now) && stator.on && !fan.on)
       return blower.on ? "Stator with blower" : "Stator enabled";
     if (mode || fan.on) return "Transition";
@@ -157,6 +169,11 @@ struct Operation {
       return "Blower only observed";
     }
     return stator.sample.fresh(now) ? "Idle" : "Unavailable";
+  }
+
+  void lose_sequence() {
+    if (active) lost++;
+    active = armed = recovered = cancelled = false;
   }
 
   void outdoor(uint32_t now, float speed, float rpm) {
@@ -176,8 +193,7 @@ struct Operation {
     }
     prior_mode = current_mode;
     if (!continuous || !ready(now)) {
-      if (active) lost++;
-      active = armed = recovered = cancelled = false;
+      lose_sequence();
       return;
     }
     if (active) {
@@ -227,6 +243,13 @@ struct Operation {
         break;
       case 0x200: indoor(now, byte(4)); break;
       case 0x281:
+        // A fresh request can otherwise mask an outage between two 0x384 samples.
+        if (!request.fresh(now) || !std::isfinite(byte(7)) || !(byte(4) <= 1)) {
+          lose_sequence();
+          prior_mode = indoor_mode = 255;
+        } else if (byte(7) != mode) {
+          prior_mode = indoor_mode = 255;
+        }
         request = {std::isfinite(byte(7)) && byte(4) <= 1, now};
         if (request.valid) {
           mode = byte(7);
@@ -250,6 +273,7 @@ struct Operation {
       }
       case 0x318: {
         const float speed = bus.get_last_u16_le_or_nan(id, 4);
+        if (!blower.sample.fresh(now) || !(speed < 65535)) lose_sequence();
         const bool was_on = blower.on;
         const auto dt = blower.update(now, speed < 65535, speed > 0);
         const uint8_t code = stage.fresh(now, 60000) ? stage_code : 0;
@@ -271,8 +295,8 @@ struct Operation {
     compressor.sample.valid = fan.sample.valid = blower.sample.valid = stator.sample.valid = false;
     prior_stage = 0;
     prior_mode = 255;
-    if (active) lost++;
-    active = armed = recovered = cancelled = false;
+    indoor_mode = 255;
+    lose_sequence();
   }
 };
 

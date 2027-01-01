@@ -12,7 +12,7 @@ The installed 2-ton 5TWV0X, 5TAMX, UX360, SC360 and CNT09525 remain under stock 
 
 ## Dashboard and accounting
 
-The native [three-view dashboard](dashboard.yaml) uses example IDs derived from ESPHome subdevice names. Match them to your actual HA entity registry before import. Existing suffixes and custom names can differ. The [inventory](entities.csv) maps source names, domains, device IDs, units, visibility and statistics. Empty device IDs refer to bridge buttons. Regenerate with `python tools/trane_inventory.py`. There are 331 normal declarations plus 39 raw debug additions. No custom cards are needed.
+The native [three-view dashboard](dashboard.yaml) uses example IDs derived from ESPHome subdevice names. Match them to your actual HA entity registry before import. Existing suffixes and custom names can differ. The [inventory](entities.csv) maps source names, domains, device IDs, units, visibility and statistics. Empty device IDs refer to bridge buttons. Regenerate with `python tools/trane_inventory.py`. There are 333 normal declarations plus 39 raw debug additions. No custom cards are needed.
 
 Read Observed Operation alongside System Demand Stage. The latter is the last structured report and may predate a transition. The independent indoor candidate follows byte 4 of 0x200. Code 3 preparation, fan-stop candidate, recovery and interrupted shutdown are inferred sequences. The instantaneous Defrost Phase Candidate can also identify a stop already underway at boot. Completed counts require observation of running fan, stop and restart with continuing motion. No fixed duration cap is applied. Lost continuity is recorded separately. Blower-only motion can include overrun or a heating transition.
 
@@ -52,3 +52,9 @@ The two guarded paths serialize block downloads, enforce quiet time and check se
 3. Pair delivered CFM, static, RPM, EEV position, current and fan request with changing load. Existing airflow target and limit values cannot establish actual CFM.
 4. Record routine CNT09525 identity, firmware, health and sensor availability together with Technician monitor identifiers Y, AE and AF. Require independently labeled concentration and units, origin and an OEM diagnostic state before assigning any node or alarm. No simulated leaks, forced failures or mitigation commands.
 5. Measure queue loss, API reconnects, free heap and largest block over a multi-day bridge run. Retain an independent capture for comparison. Qualify any future control on a separate supervised test installation.
+
+## Year-end changes
+
+The two Indoor Stage 2 With Request Time counters split observed code 4 time by 0x281 request mode 2 (heating) and 3 (defrost-related request). Each interval needs the same fresh mode and demand at both endpoints. Missing, changing and other modes are omitted. These are subsets of stage 2 time and must not be added to it. A code 3 request can include preparation and recovery. The [four-day replay](evidence/2026-12-31/replay.md) shows stage 2 with continuous outdoor fan operation.
+
+Observed Operation now retains indoor demand when stator and blower overlap. Check text comparisons in automations for Indoor 1 demand + stator and Indoor 2 demand + stator. Existing IDs and write permissions are unchanged. Refresh the dashboard example separately from the OTA. Collector v3 is independent of firmware and requires an explicit [upgrade](collector.md#upgrade-status-and-export) on an existing v2 host.

@@ -4,6 +4,8 @@ normal,waveshare-trane-homeassistant.yaml,binary_sensor,SC360 Recently Active,de
 normal,waveshare-trane-homeassistant.yaml,binary_sensor,Trane Command Awaiting ACK,dev_discovery,,,,,,diagnostic,true,
 normal,waveshare-trane-homeassistant.yaml,sensor,Indoor Stage 1 Demand Time,dev_air_handler,,s,,total_increasing,0,,,30s
 normal,waveshare-trane-homeassistant.yaml,sensor,Indoor Stage 2 Demand Time,dev_air_handler,,s,,total_increasing,0,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Indoor Stage 2 With Heating Request Time,dev_air_handler,,s,,total_increasing,1,,,30s
+normal,waveshare-trane-homeassistant.yaml,sensor,Indoor Stage 2 With Code 3 Request Time,dev_air_handler,,s,,total_increasing,1,,,30s
 normal,waveshare-trane-homeassistant.yaml,sensor,Stator Enable Cycles With Level,dev_heat_pump,,,,total_increasing,0,,,30s
 normal,waveshare-trane-homeassistant.yaml,sensor,0x200 Byte 4 Raw,dev_discovery,,,,,0,diagnostic,true,3s
 normal,waveshare-trane-homeassistant.yaml,sensor,0x201 Byte 0 Raw,dev_discovery,,,,,0,diagnostic,true,3s

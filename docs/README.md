@@ -6,7 +6,7 @@ If a dated capture note conflicts with a maintained reference document, the main
 
 ## Start here
 
-Start with [operations](OPERATIONS.md), [collector](collector.md) and [independent replay](evidence/2026-12-23/replay.md). The [entity list](entities.csv) and [CAN coverage](can-coverage.csv) are machine readable.
+Start with [operations](OPERATIONS.md), [collector](collector.md) and [year-end replay](evidence/2026-12-31/replay.md). The [entity list](entities.csv) and [CAN coverage](can-coverage.csv) are machine readable.
 
 | Document | Purpose |
 |---|---|

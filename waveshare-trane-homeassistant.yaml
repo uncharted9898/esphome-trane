@@ -688,6 +688,24 @@ sensor:
     lambda: 'return id(trane_link).operation().indoor2 / 1000.0f;'
 
   - platform: template
+    name: "Indoor Stage 2 With Heating Request Time"
+    device_id: dev_air_handler
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    lambda: 'return id(trane_link).operation().indoor2_heat / 1000.0f;'
+
+  - platform: template
+    name: "Indoor Stage 2 With Code 3 Request Time"
+    device_id: dev_air_handler
+    update_interval: 30s
+    state_class: total_increasing
+    accuracy_decimals: 1
+    unit_of_measurement: "s"
+    lambda: 'return id(trane_link).operation().indoor2_code3 / 1000.0f;'
+
+  - platform: template
     name: "Stator Enable Cycles With Level"
     device_id: dev_heat_pump
     update_interval: 30s

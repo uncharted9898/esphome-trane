@@ -1,6 +1,6 @@
 # Development context
 
-Current handoff for `dev`. Start with [operations and control boundaries](OPERATIONS.md) and [December validation](evidence/2026-12-23/replay.md). Earlier checkpoints below retain their original time windows.
+Current handoff for `dev`. Start with [operations and control boundaries](OPERATIONS.md) and [year-end validation](evidence/2026-12-31/replay.md). Earlier checkpoints below retain their original time windows.
 
 For navigation and document authority, start at [README.md](README.md). For semantic mappings use [TELEMETRY.md](TELEMETRY.md); for CANopen transport use [CANOPEN-LINK-TRANSPORT.md](CANOPEN-LINK-TRANSPORT.md).
 

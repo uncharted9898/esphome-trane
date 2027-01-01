@@ -313,3 +313,7 @@ A useful pattern is:
 [Heating, defrost, stator overlap and rollover](2026-12-23/heating.md) includes reconciled November totals and seven December data tables.
 
 [Independent replay and indoor-stage comparison](2026-12-23/replay.md) reuses these days without increasing the historical totals.
+
+## December 24 and 29–31, 2026
+
+[Year-end replay](2026-12-31/replay.md) covers the outage, bridge clock regression, indoor stage 2 during ordinary heating and a short atypical fan stop.

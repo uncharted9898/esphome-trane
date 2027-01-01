@@ -123,6 +123,39 @@ int main() {
   o.indoor(7000,4);
   o.indoor(13000,4);
   assert(o.indoor2==2100 && o.indoor_state(19000)=="Unavailable");
+  // Dec 31: high-speed HP2+ID2 with uninterrupted outdoor fan, no code 3.
+  Operation dual;
+  dual.demand("HP2+ID2", 0);
+  for (unsigned t=0; t<=240000; t+=2000) {
+    dual.request={true,t}; dual.mode=2; dual.flag=1;
+    dual.indoor(t,4);
+    dual.blower.update(t,true,true);
+    dual.outdoor(t,84,1068);
+  }
+  assert(dual.indoor2_heat==240000 && !dual.indoor2_code3 && !dual.completed);
+  assert(dual.state(240000)=="Heat pump + indoor 2 demand");
+  dual.request={true,242000}; dual.mode=3;
+  dual.indoor(242000,4);
+  dual.indoor(244000,4);
+  assert(dual.indoor2_code3==2000 && dual.indoor2_heat==240000);
+  dual.indoor(249000,4);  // request stale
+  assert(dual.indoor2_code3==2000);
+  struct Sample {
+    float get_last_byte_or_nan(int,int offset) const { return offset==7 ? 3 : 0; }
+    float get_last_float_le_or_nan(int,int) const { return 42; }
+    float get_last_u16_le_or_nan(int,int) const { return 600; }
+    int get_last_can_dlc(int) const { return 8; }
+  } sample;
+  dual.active=true;
+  dual.receive(sample,0x281,249000);
+  assert(!dual.active && dual.lost==1);
+  dual.active=true;
+  dual.receive(sample,0x318,249000);
+  assert(!dual.active && dual.lost==2);
+  dual.mode=0; dual.flag=1; dual.indoor(249000,4);
+  dual.stator.update(249000,true,true);
+  dual.outdoor(249000,0,0);
+  assert(dual.state(249000)=="Indoor 2 demand + stator");
   Operation::Motion m;
   m.update(0xffffff00,true,false);
   m.update(0xfffffff0,true,true);

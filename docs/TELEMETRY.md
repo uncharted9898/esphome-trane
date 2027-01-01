@@ -40,7 +40,7 @@ The friendly environmental entities intentionally use the live binary sources ab
 
 | CAN field | Current meaning | Confidence | Notes |
 |---|---|---|---|
-| `0x200.byte4` | Indoor heat demand 0/1/4 | Strong candidate | Matches all 156 settled December reports for no indoor demand, ID1 and ID2 respectively. Unknown values expire the inference. |
+| `0x200.byte4` | Indoor heat demand 0/1/4 | Strong candidate | Matches all 222 settled December reports for no indoor demand, ID1 and ID2 respectively. Unknown values expire the inference. |
 | `0x201.byte0` | Latched indoor-related code | Raw | Values persist into idle and HP-only requests. |
 | `0x200.u16@0` | Indoor EEV Position Candidate | Candidate | Tracks a step-like control value; exact OEM label not independently confirmed. |
 | `0x200.u16@2` | Blower Speed Request Candidate | Strong candidate | 2026-09-27 long-run data shows numeric `IndoorStatus.E` tracks this word at ~7.9 request units per percent (correlation ~0.99); it leads the `0x318.u16@4` motor-speed feedback through starts, modulation, and coast-down. |
