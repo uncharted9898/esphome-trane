@@ -12,7 +12,13 @@ The installed 2-ton 5TWV0X, 5TAMX, UX360, SC360 and CNT09525 remain under stock 
 
 ## Dashboard and accounting
 
-The native [three-view dashboard](dashboard.yaml) uses example IDs derived from ESPHome subdevice names. Match them to your actual HA entity registry before import. Existing suffixes and custom names can differ. The [inventory](entities.csv) maps source names, domains, device IDs, units, visibility and statistics. Empty device IDs refer to bridge buttons. Regenerate with `python tools/trane_inventory.py`. There are 333 normal declarations plus 39 raw debug additions. No custom cards are needed.
+The [three-view dashboard](dashboard.yaml) uses example IDs derived from ESPHome subdevice names. Compare each entity with your Home Assistant registry before importing. Older names and new names can coexist on the same device. Match domain, device and full measurement name individually. Avoid global prefix replacements. Keep installation-specific IDs and state exports private.
+
+In a dedicated dashboard, back up the current raw configuration. Open Edit dashboard, then Raw configuration editor, replace the full YAML and save. Restore the backup to undo. No firmware update or entity renaming is needed.
+
+A missing entity indicates a registry mismatch. An unknown state can mean a structured report or cycle has yet to arrive. Compare Profile Coverage and Structured Data Status before interpreting setpoints, mode or alarms. A fresh report for one root does not guarantee a complete profile. Zone airflow is a percentage.
+
+The [inventory](entities.csv) maps source names, domains, device IDs, units, visibility and statistics. Empty device IDs refer to bridge buttons. Regenerate with `python tools/trane_inventory.py`. There are 333 normal declarations plus 39 raw debug additions. No custom cards are needed.
 
 Read Observed Operation alongside System Demand Stage. The latter is the last structured report and may predate a transition. The independent indoor candidate follows byte 4 of 0x200. Code 3 preparation, fan-stop candidate, recovery and interrupted shutdown are inferred sequences. The instantaneous Defrost Phase Candidate can also identify a stop already underway at boot. Completed counts require observation of running fan, stop and restart with continuing motion. No fixed duration cap is applied. Lost continuity is recorded separately. Blower-only motion can include overrun or a heating transition.
 

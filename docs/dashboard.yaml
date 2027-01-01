@@ -9,10 +9,6 @@ views:
     entities:
     - entity: sensor.trane_sc360_controller_observed_operation
       name: Observed Operation
-    - entity: sensor.trane_sc360_controller_system_mode
-      name: System Mode
-    - entity: sensor.trane_sc360_controller_system_demand_stage
-      name: System Demand Stage
     - entity: sensor.trane_5tamx_air_handler_indoor_heat_demand_candidate
       name: Indoor Heat Demand Candidate
     - entity: sensor.trane_5tamx_air_handler_indoor_stage_2_with_heating_request_time
@@ -28,10 +24,6 @@ views:
       name: Room Temperature
     - entity: sensor.trane_ux360_thermostat_indoor_humidity
       name: Indoor Humidity
-    - entity: sensor.trane_ux360_thermostat_heat_setpoint
-      name: Heat Setpoint
-    - entity: sensor.trane_ux360_thermostat_cool_setpoint
-      name: Cool Setpoint
     - entity: sensor.trane_5twv0x_heat_pump_outdoor_air_temperature
       name: Outdoor Air Temperature
   - type: history-graph
@@ -44,6 +36,19 @@ views:
     - entity: sensor.trane_ux360_thermostat_room_temperature
       name: Room Temperature
     hours_to_show: 12
+  - type: entities
+    title: Last structured reports
+    entities:
+    - entity: sensor.trane_sc360_controller_system_mode
+      name: System Mode
+    - entity: sensor.trane_sc360_controller_system_demand_stage
+      name: System Demand Stage
+    - entity: sensor.trane_ux360_thermostat_heat_setpoint
+      name: Heat Setpoint
+    - entity: sensor.trane_ux360_thermostat_cool_setpoint
+      name: Cool Setpoint
+    - entity: sensor.trane_link_diagnostics_profile_coverage
+      name: Profile Coverage
   - type: entities
     title: Equipment health
     entities:
@@ -67,7 +72,7 @@ views:
     title: Air handler
     entities:
     - entity: sensor.trane_ux360_thermostat_zone_1_airflow
-      name: Zone 1 Airflow
+      name: Zone 1 Airflow (%)
     - entity: sensor.trane_5tamx_air_handler_indoor_blower_speed_request_percent
       name: Indoor Blower Speed Request Percent
     - entity: sensor.trane_5tamx_air_handler_blower_motor_speed

@@ -22,6 +22,14 @@ class DashboardTests(unittest.TestCase):
         self.assertGreater(len(used), 50)
         self.assertFalse(used - allowed)
 
+    def test_structured_reports_are_grouped(self):
+        dashboard = (ROOT / "docs/dashboard.yaml").read_text()
+        current, reports = dashboard.split("title: Last structured reports")
+        reports = reports.split("title: Equipment health")[0]
+        for field in ("system_mode", "system_demand_stage", "heat_setpoint", "cool_setpoint", "profile_coverage"):
+            self.assertIn("_" + field + "\n", reports)
+            self.assertNotIn("_" + field + "\n", current)
+
     def test_inventory_reconciles_daily_census(self):
         with (ROOT / "docs/can-coverage.csv").open() as stream:
             rows = list(csv.DictReader(stream))
