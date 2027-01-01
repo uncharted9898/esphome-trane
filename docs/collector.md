@@ -51,7 +51,7 @@ To roll back, stop and rename the replacement, rename the saved container back t
 
 ## Upgrade, status and export
 
-From the repository root on the Docker host, substitute the actual numeric IP. A normal invocation preserves the installed script. Use the explicit upgrade for the known v2 installer script only. Custom script checksums stop the migration. Supply the existing encryption environment if applicable.
+From the repository root on the Docker host, substitute the actual numeric IP. A normal invocation preserves the installed script. By default the explicit upgrade accepts the shipped v2 digest and resumes a matching v3 installation. Other checksums stop the migration before downtime. Supply the existing encryption environment if applicable.
 
 ```bash
 sudo python3 tools/install_trane_collector.py --upgrade 192.0.2.10
@@ -59,6 +59,16 @@ sudo python3 tools/trane_storage.py status
 sudo docker inspect -f '{{.State.Health.Status}}' trane-collector
 sudo python3 tools/trane_storage.py export 2026-12-15 /root/trane-since-dec15.tar.gz
 ```
+
+For an earlier manual installation, compare the script with your retained copy or previously recorded SHA-256. Use the approved digest literally. Never substitute the output of a fresh checksum command directly into the upgrade. The image tag alone cannot identify the bind-mounted script.
+
+```bash
+sha256sum /root/tranelogs/trane_log_collector.py
+# After review, replace APPROVED_DIGEST with the full 64 hexadecimal characters.
+sudo python3 tools/install_trane_collector.py --upgrade --expected-current-sha256 APPROVED_DIGEST 192.0.2.10
+```
+
+The pin applies only to the existing installation. Omit it on subsequent normal runs. The installer still checks the Docker command, host network, mounts and replacement checksum. It rechecks the container identity, running state and current script after building. A mismatch aborts before stopping the service. A failed migration can leave a stopped failed container for diagnosis. Check the active name and live frames before retrying.
 
 Upgrade prebuilds the image, retains the old container and script, then verifies new ticks. On failed verification it restores the previous script and container. For later manual rollback stop and rename the new container, restore the saved script to /root/tranelogs/trane_log_collector.py **before** starting the saved container, then rename it back and verify. Both containers use the same script mount. Never start both.
 

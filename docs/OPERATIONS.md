@@ -45,6 +45,22 @@ DebugUI raw counts, report interval and exact 516096 decreases belong to the sto
 
 The two guarded paths serialize block downloads, enforce quiet time and check server responses. A standalone three-digit Ack on 0x641 is considered only while pending. A 200 acknowledges processing. It has no transaction ID and cannot prove physical effect or exclude a concurrent identical stock acknowledgement. Observe readback independently. Missing ACK, abort or reset must not cause automatic reissue. Do not use the diagnostic counters to authorize writes.
 
+## Matching Technician screenshots to passive data
+
+The September 17 conversation retained these earlier upstairs screen readings. The original image time is unknown. Use them as reference values only. See [wire evidence](TELEMETRY.md) for field confidence.
+
+| Technician reading | Passive comparison |
+| --- | --- |
+| 803 CFM | Compare with 0x281 target and 0x2D0 limit during a ramp. Neither establishes delivered airflow. |
+| 529 RPM, 77 W, 0.124 inWC | Compare 0x318 u16 offset 4, 0x320 float 0 and 0x310 float 0 together. |
+| Indoor EEV 181/500, outdoor EEV 378 | Test indoor 0x200 u16 offset 0. Outdoor position remains open. |
+| Suction 121 psi, liquid 240 psi, suction line 69.5 °F | Compare both 0x383 floats and 0x382 float 0. Pressure reference remains open. |
+| Subcooling 20.7–21 °F, A2L Sensor 1 NOT ALARMED | No independent subcooling validation or alarm bit assignment from this snapshot. |
+
+For new observations, send overlapping Monitor screenshots with units and the phone clock visible. Keep the original filenames or supply date, local time and time zone once per set. Two ordinary operating points such as steady running and coast-down are useful. No service commands are needed. Redact identifiers. An HA entity list establishes labels only.
+
+For analysis, convert each screenshot time to UTC and use host_ts from the corresponding hourly files. Include adjacent hours at boundaries. For minute-only times inspect the entire minute plus a margin for display lag. Compare joint ranges and transitions, split at reconnects or tick resets, and report ambiguous windows. Require repeated agreement under changing load before promoting a field. Keep private images and raw logs out of Git.
+
 ## Next physical evidence
 
 1. Synchronize Technician Monitor and passive capture during ordinary ID1, ID2, combined and defrost recovery. Compare 0x200 byte 4 against independently displayed demand and separately metered strip consumption.

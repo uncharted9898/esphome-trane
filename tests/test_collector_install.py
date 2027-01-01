@@ -68,13 +68,38 @@ class CollectorInstallTests(unittest.TestCase):
             installer.upgrade(self.address)
         self.assertEqual(target.read_bytes(), b"custom")
 
+    @patch.object(installer, "verify")
+    @patch.object(installer, "install")
+    @patch.object(installer, "run")
+    @patch.object(installer, "inspect_existing")
+    def test_operator_pin_and_build_drift(self, inspect, run, install, verify):
+        inspect.return_value = {"Id": "old", "Config": {"Env": []}, "State": {"Running": True}}
+        installer.APP.mkdir()
+        target = installer.APP / installer.SCRIPT
+        target.write_bytes(b"custom")
+        pin = installer.hashlib.sha256(b"custom").hexdigest()
+        with self.assertRaisesRegex(RuntimeError, "checksum mismatch"):
+            installer.upgrade(self.address, "0" * 64)
+        run.assert_not_called()
+        run.side_effect = lambda *a, **kw: target.write_bytes(b"changed")
+        with self.assertRaisesRegex(RuntimeError, "changed during build"):
+            installer.upgrade(self.address, pin)
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(run.call_args.args[:2], ("docker", "build"))
+        run.side_effect = None
+        target.write_bytes(b"custom")
+        installer.upgrade(self.address, pin)
+        self.assertEqual(installer.hashlib.sha256(target.read_bytes()).hexdigest(), installer.SHA)
+        self.assertEqual(next(installer.APP.glob(installer.SCRIPT + ".*")).read_bytes(), b"custom")
+        verify.assert_called_once_with(self.address)
+
     @patch.object(installer, "verify", side_effect=RuntimeError("no traffic"))
     @patch.object(installer, "install")
     @patch.object(installer, "output", return_value="trane-collector")
     @patch.object(installer, "run")
     @patch.object(installer, "inspect_existing")
     def test_upgrade_no_traffic_restores_script_and_service(self, inspect, run, output, install, verify):
-        inspect.return_value = {"Config": {"Env": []}, "State": {"Running": True}}
+        inspect.return_value = {"Id": "old", "Config": {"Env": []}, "State": {"Running": True}}
         installer.APP.mkdir()
         target = installer.APP / installer.SCRIPT
         target.write_bytes(b"previous")

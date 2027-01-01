@@ -139,20 +139,26 @@ def verify(address, timeout=60, interval=2):
     raise RuntimeError("No verified live capture. Container retained. Check docker logs --tail 30 trane-collector")
 
 
-def upgrade(address):
-    """Explicit migration from the shipped v2 script. Keep the stopped container."""
+def upgrade(address, expected=None):
+    """Explicit migration from a recognized or operator-pinned script. Keep the stopped container."""
     existing = inspect_existing(address)
     target = APP / SCRIPT
     if not existing:
+        if expected is not None:
+            raise RuntimeError("Expected an existing collector container")
         install(address)
         verify(address)
         return
+    if target.is_symlink() or not target.is_file():
+        raise RuntimeError("Expected a regular collector script")
     previous = hashlib.sha256(target.read_bytes()).hexdigest()
+    if expected is not None and previous != expected:
+        raise RuntimeError(f"Installed collector checksum mismatch. Found {previous}")
     if previous == SHA and existing["Config"]["Image"] == IMAGE:
         install(address)
         verify(address)
         return
-    if previous != "da49eeadfc2dede9facaf50096fd7e67af9d19a6c15cdf6647ecb5aef2189fbb":
+    if expected is None and previous != "da49eeadfc2dede9facaf50096fd7e67af9d19a6c15cdf6647ecb5aef2189fbb":
         raise RuntimeError("Unrecognized collector. Preserving the existing deployment.")
     if any(v.startswith("ESPHOME_NOISE_PSK=") for v in existing["Config"]["Env"] or []):
         if not os.environ.get("ESPHOME_NOISE_PSK"):
@@ -163,6 +169,11 @@ def upgrade(address):
         replacement = Path(stage) / SCRIPT
         prepare_script(replacement)
         run("docker", "build", "-t", IMAGE, "-", input=DOCKERFILE, text=True)
+        current = inspect_existing(address)
+        if (not current or current["Id"] != existing["Id"]
+                or current["State"]["Running"] != existing["State"]["Running"]
+                or target.is_symlink() or hashlib.sha256(target.read_bytes()).hexdigest() != previous):
+            raise RuntimeError("Deployment changed during build. Aborting upgrade.")
         suffix = str(time.time_ns())
         saved = APP / (SCRIPT + "." + suffix)
         old = NAME + "-backup-" + suffix
@@ -173,6 +184,8 @@ def upgrade(address):
         try:
             run("docker", "rename", NAME, old)
             renamed = True
+            if target.is_symlink() or hashlib.sha256(target.read_bytes()).hexdigest() != previous:
+                raise RuntimeError("Script changed during shutdown. Aborting upgrade.")
             os.link(target, saved)
             os.replace(replacement, target)
             install(address)
@@ -195,7 +208,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("address", help="ESPHome bridge IP or resolvable hostname")
     parser.add_argument("--upgrade", action="store_true", help="replace a recognized v2 with rollback")
+    parser.add_argument("--expected-current-sha256", type=str.lower,
+                        help="approve exactly this installed script digest for --upgrade")
     args = parser.parse_args()
+    pin = args.expected_current_sha256
+    if pin is not None and (not args.upgrade or len(pin) != 64 or set(pin) - set("0123456789abcdef")):
+        parser.error("--expected-current-sha256 requires --upgrade and 64 hex digits")
     if os.geteuid():
         parser.error("Run as root")
     os.umask(0o077)
@@ -208,7 +226,7 @@ def main():
             run("apt-get", "install", "-y", "--no-remove", "docker.io")
         run("systemctl", "enable", "--now", "docker")
         if args.upgrade:
-            upgrade(args.address)
+            upgrade(args.address, pin)
             return
         install(args.address)
         print("Checking for new CAN frames for up to 60 seconds...", flush=True)
